@@ -1,0 +1,125 @@
+@prefix ex: <https://w3id.org/siac/examples/S17#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix cloud: <https://w3id.org/siac/cloud-resource#> .
+@prefix net: <https://w3id.org/siac/networking#> .
+@prefix iam: <https://w3id.org/siac/iam#> .
+@prefix ecs: <https://w3id.org/siac/container-ecs#> .
+@prefix obs: <https://w3id.org/siac/observability#> .
+@prefix storage: <https://w3id.org/siac/storage#> .
+@prefix lifecycle: <https://w3id.org/siac/state-lifecycle#> .
+@prefix mapping: <https://w3id.org/siac/backend-mapping#> .
+
+ex:S17
+  a siac:Scenario ;
+  siac:hasScenarioId "S17" ;
+  siac:hasExpectedOutcome "deploy" ;
+  siac:hasResource ex:web-service, ex:web-service-cluster, ex:web-service-task-definition,
+    ex:web-service-execution-role, ex:web-service-ecr-repository, ex:web-service-log-group,
+    ex:web-service-app-sg, ex:web-service-vpc, ex:web-service-alb, ex:web-service-listener,
+    ex:web-service-target-group, ex:web-service-health-check, ex:web-service-alb-sg,
+    ex:web-service-rds, ex:web-service-db-subnet-group, ex:web-service-private-subnet-a,
+    ex:web-service-db-sg, ex:web-service-backup-policy, ex:web-service-rds-rollback-graph,
+    ex:web-service-rds-delete-action, ex:web-service-rds-snapshot-action,
+    ex:web-service-rds-compensation-action, ex:web-service-rds-approval-action .
+
+ex:web-service
+  a ecs:ECSService ;
+  siac:hasLogicalId "s17-public-web-service" ;
+  siac:hasScenarioId "S17" ;
+  ecs:desiredCount 2 ;
+  ecs:runsOnCluster ex:web-service-cluster ;
+  ecs:usesTaskDefinition ex:web-service-task-definition ;
+  ecs:registeredInTargetGroup ex:web-service-target-group ;
+  net:hasSecurityGroup ex:web-service-app-sg ;
+  siac:requiresCapability cloud:providesContainerRuntime, cloud:providesLogging,
+    cloud:providesHttpIngress, cloud:providesPrivatePersistence, cloud:providesRollbackSafety ;
+  siac:dependsOn ex:web-service-cluster, ex:web-service-task-definition, ex:web-service-app-sg,
+    ex:web-service-target-group ;
+  siac:mappedTo mapping:aws_ecs_service .
+
+ex:web-service-cluster a ecs:ECSCluster ; siac:hasLogicalId "s17-public-web-service-cluster" ; siac:mappedTo mapping:aws_ecs_cluster .
+
+ex:web-service-task-definition
+  a ecs:ECSTaskDefinition ;
+  siac:hasLogicalId "s17-public-web-service-task-definition" ;
+  ecs:containerPort 8080 ;
+  ecs:usesExecutionRole ex:web-service-execution-role ;
+  ecs:pullsImageFrom ex:web-service-ecr-repository ;
+  ecs:writesLogsTo ex:web-service-log-group ;
+  siac:dependsOn ex:web-service-execution-role, ex:web-service-ecr-repository, ex:web-service-log-group ;
+  siac:mappedTo mapping:aws_ecs_task_definition .
+
+ex:web-service-execution-role a iam:ExecutionRole ; siac:hasLogicalId "s17-public-web-service-execution-role" ; iam:leastPrivilegeRequired true ; siac:mappedTo mapping:aws_iam_role .
+ex:web-service-ecr-repository a ecs:ECRRepository ; siac:hasLogicalId "s17-public-web-service-ecr-repository" ; siac:mappedTo mapping:aws_ecr_repository .
+ex:web-service-log-group a obs:LogGroup ; siac:hasLogicalId "s17-public-web-service-log-group" ; obs:loggingEnabled true ; obs:logRetentionDays 7 ; siac:mappedTo mapping:aws_cloudwatch_log_group .
+ex:web-service-vpc a net:VPC ; siac:hasLogicalId "s17-public-web-service-vpc" ; siac:mappedTo mapping:aws_vpc .
+
+ex:web-service-app-sg
+  a net:ApplicationSecurityGroup ;
+  siac:hasLogicalId "s17-public-web-service-app-sg" ;
+  net:attachedToVPC ex:web-service-vpc ;
+  siac:dependsOn ex:web-service-vpc ;
+  siac:mappedTo mapping:aws_security_group .
+
+ex:web-service-alb
+  a net:ApplicationLoadBalancer ;
+  siac:hasLogicalId "s17-public-web-service-alb" ;
+  net:hasListener ex:web-service-listener ;
+  net:hasSecurityGroup ex:web-service-alb-sg ;
+  siac:dependsOn ex:web-service-listener, ex:web-service-alb-sg ;
+  siac:mappedTo mapping:aws_lb .
+
+ex:web-service-listener
+  a net:Listener ;
+  siac:hasLogicalId "s17-public-web-service-listener" ;
+  net:routesTo ex:web-service-target-group ;
+  siac:dependsOn ex:web-service-alb, ex:web-service-target-group ;
+  siac:mappedTo mapping:aws_lb_listener .
+
+ex:web-service-target-group
+  a net:TargetGroup ;
+  siac:hasLogicalId "s17-public-web-service-target-group" ;
+  net:hasHealthCheck ex:web-service-health-check ;
+  siac:dependsOn ex:web-service-alb, ex:web-service-health-check ;
+  siac:mappedTo mapping:aws_lb_target_group .
+
+ex:web-service-health-check a net:HealthCheck ; siac:hasLogicalId "s17-public-web-service-health-check" .
+ex:web-service-alb-sg a net:ALBSecurityGroup ; siac:hasLogicalId "s17-public-web-service-alb-sg" ; net:ingressCidr "0.0.0.0/0" ; net:ingressPort 80 ; siac:mappedTo mapping:aws_security_group .
+
+ex:web-service-rds
+  a storage:RDSInstance ;
+  siac:hasLogicalId "s17-public-web-service-rds" ;
+  storage:engine "postgres" ;
+  storage:publiclyAccessible false ;
+  storage:backupEnabled true ;
+  storage:usesDBSubnetGroup ex:web-service-db-subnet-group ;
+  storage:usesDatabaseSecurityGroup ex:web-service-db-sg ;
+  storage:requiresBackup ex:web-service-backup-policy ;
+  siac:dependsOn ex:web-service-db-subnet-group, ex:web-service-db-sg ;
+  siac:providesCapability cloud:providesRollbackSafety ;
+  lifecycle:hasRollbackPlan ex:web-service-rds-rollback-graph ;
+  siac:mappedTo mapping:aws_db_instance .
+
+ex:web-service-db-subnet-group a storage:DBSubnetGroup ; siac:hasLogicalId "s17-public-web-service-db-subnet-group" ; net:placedInSubnet ex:web-service-private-subnet-a ; siac:dependsOn ex:web-service-private-subnet-a ; siac:mappedTo mapping:aws_db_subnet_group .
+ex:web-service-private-subnet-a a net:PrivateSubnet ; siac:hasLogicalId "s17-public-web-service-private-subnet-a" ; net:subnetTier "private" ; siac:mappedTo mapping:aws_subnet .
+ex:web-service-db-sg a net:DatabaseSecurityGroup ; siac:hasLogicalId "s17-public-web-service-db-sg" ; net:allowsIngressFrom ex:web-service-app-sg ; net:ingressPort 5432 ; siac:dependsOn ex:web-service-app-sg ; siac:mappedTo mapping:aws_security_group .
+ex:web-service-backup-policy a storage:BackupPolicy ; siac:hasLogicalId "s17-public-web-service-backup-policy" .
+
+ex:web-service-rds-rollback-graph
+  a lifecycle:RollbackGraph ;
+  siac:hasLogicalId "s17-public-web-service-rds-rollback-graph" ;
+  lifecycle:hasRollbackAction ex:web-service-rds-delete-action ;
+  siac:hasCompensatingAction ex:web-service-rds-compensation-action .
+
+ex:web-service-rds-delete-action
+  a lifecycle:DeleteAction ;
+  siac:hasLogicalId "s17-public-web-service-rds-delete-action" ;
+  siac:dependsOn ex:web-service-rds ;
+  lifecycle:requiresSnapshotBefore ex:web-service-rds-snapshot-action ;
+  lifecycle:requiresApprovalBefore ex:web-service-rds-approval-action ;
+  siac:hasCompensatingAction ex:web-service-rds-compensation-action ;
+  lifecycle:hasReversibilityClass lifecycle:PartiallyReversible .
+
+ex:web-service-rds-snapshot-action a lifecycle:SnapshotAction ; siac:hasLogicalId "s17-public-web-service-rds-snapshot-action" ; siac:dependsOn ex:web-service-rds ; lifecycle:hasReversibilityClass lifecycle:PartiallyReversible .
+ex:web-service-rds-compensation-action a lifecycle:CompensationAction ; siac:hasLogicalId "s17-public-web-service-rds-compensation-action" ; siac:dependsOn ex:web-service-rds-snapshot-action .
+ex:web-service-rds-approval-action a lifecycle:ApproveAction ; siac:hasLogicalId "s17-public-web-service-rds-approval-action" ; lifecycle:approvalRequired true .

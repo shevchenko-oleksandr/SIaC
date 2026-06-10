@@ -1,0 +1,55 @@
+PREFIX siac: <https://w3id.org/siac/core#>
+PREFIX net: <https://w3id.org/siac/networking#>
+PREFIX lifecycle: <https://w3id.org/siac/state-lifecycle#>
+PREFIX pv: <https://w3id.org/siac/policy-validation#>
+
+CONSTRUCT {
+  ?scenario siac:hasResource ?observedState, ?expectedState, ?finding,
+      ?reconciliationAction .
+
+  ?report lifecycle:hasObservedState ?observedState ;
+      lifecycle:hasExpectedState ?expectedState ;
+      lifecycle:hasDriftFinding ?finding ;
+      lifecycle:requiresReconciliationAction ?reconciliationAction .
+
+  ?observedState a siac:ObservedState, siac:CurrentState ;
+      siac:hasLogicalId ?observedStateId ;
+      net:ingressCidr "0.0.0.0/0" ;
+      net:ingressPort 8080 .
+
+  ?expectedState a siac:DesiredState ;
+      siac:hasLogicalId ?expectedStateId ;
+      net:ingressCidr "10.0.0.0/16" ;
+      net:ingressPort 8080 .
+
+  ?finding a lifecycle:DriftFinding ;
+      siac:hasLogicalId ?findingId ;
+      lifecycle:driftPath "net:ingressCidr" ;
+      lifecycle:driftStatus "observed_state_exposes_application_port" ;
+      pv:hasSeverity "high" .
+
+  ?reconciliationAction a lifecycle:ReconciliationAction ;
+      siac:hasLogicalId ?reconciliationActionId ;
+      lifecycle:targetsResource ?resource ;
+      lifecycle:hasCurrentState ?observedState ;
+      lifecycle:hasDesiredState ?expectedState ;
+      lifecycle:preservesResourceIdentity true ;
+      lifecycle:replacementRequired false ;
+      lifecycle:hasReversibilityClass lifecycle:FullyReversible .
+}
+WHERE {
+  ?report a lifecycle:DriftReport ;
+      siac:hasLogicalId ?reportId ;
+      lifecycle:observedResource ?resource .
+
+  OPTIONAL { ?scenario siac:hasResource ?report . }
+
+  BIND(IRI(CONCAT(STR(?report), "-observed-state")) AS ?observedState)
+  BIND(IRI(CONCAT(STR(?report), "-expected-state")) AS ?expectedState)
+  BIND(IRI(CONCAT(STR(?report), "-finding")) AS ?finding)
+  BIND(IRI(CONCAT(STR(?report), "-reconciliation-action")) AS ?reconciliationAction)
+  BIND(CONCAT(?reportId, "-observed-state") AS ?observedStateId)
+  BIND(CONCAT(?reportId, "-expected-state") AS ?expectedStateId)
+  BIND(CONCAT(?reportId, "-finding") AS ?findingId)
+  BIND(CONCAT(?reportId, "-reconciliation-action") AS ?reconciliationActionId)
+}

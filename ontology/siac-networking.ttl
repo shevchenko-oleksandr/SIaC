@@ -1,0 +1,73 @@
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix cloud: <https://w3id.org/siac/cloud-resource#> .
+@prefix net: <https://w3id.org/siac/networking#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/siac/networking>
+  a owl:Ontology ;
+  owl:versionInfo "0.1.0" ;
+  owl:imports <https://w3id.org/siac/cloud-resource> ;
+  rdfs:label "SIaC networking ontology" .
+
+net:VPC a owl:Class ; rdfs:subClassOf cloud:NetworkResource .
+net:Subnet a owl:Class ; rdfs:subClassOf cloud:NetworkResource .
+net:PublicSubnet a owl:Class ; rdfs:subClassOf net:Subnet .
+net:PrivateSubnet a owl:Class ; rdfs:subClassOf net:Subnet .
+net:RouteTable a owl:Class ; rdfs:subClassOf cloud:NetworkResource .
+net:InternetGateway a owl:Class ; rdfs:subClassOf cloud:NetworkResource .
+net:NATGateway a owl:Class ; rdfs:subClassOf cloud:NetworkResource .
+net:SecurityGroup a owl:Class ; rdfs:subClassOf cloud:NetworkResource .
+net:ApplicationSecurityGroup a owl:Class ; rdfs:subClassOf net:SecurityGroup .
+net:DatabaseSecurityGroup a owl:Class ; rdfs:subClassOf net:SecurityGroup .
+net:ALBSecurityGroup a owl:Class ; rdfs:subClassOf net:SecurityGroup .
+net:ApplicationLoadBalancer a owl:Class ; rdfs:subClassOf cloud:NetworkResource .
+net:Listener a owl:Class ; rdfs:subClassOf cloud:NetworkResource .
+net:TargetGroup a owl:Class ; rdfs:subClassOf cloud:NetworkResource .
+net:HealthCheck a owl:Class ; rdfs:subClassOf siac:Resource .
+
+net:placedInSubnet a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:range net:Subnet .
+
+net:attachedToVPC a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:range net:VPC .
+
+net:allowsIngressFrom a owl:ObjectProperty ;
+  rdfs:domain net:SecurityGroup .
+
+net:allowsEgressTo a owl:ObjectProperty ;
+  rdfs:domain net:SecurityGroup .
+
+net:routesTo a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn .
+
+net:hasSecurityGroup a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:range net:SecurityGroup .
+
+net:hasTargetGroup a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:range net:TargetGroup .
+
+net:hasListener a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:range net:Listener .
+
+net:hasHealthCheck a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:range net:HealthCheck .
+
+net:ingressCidr a owl:DatatypeProperty ;
+  rdfs:domain net:SecurityGroup ;
+  rdfs:range xsd:string .
+
+net:ingressPort a owl:DatatypeProperty ;
+  rdfs:domain net:SecurityGroup ;
+  rdfs:range xsd:integer .
+
+net:subnetTier a owl:DatatypeProperty ;
+  rdfs:domain net:Subnet ;
+  rdfs:range xsd:string .

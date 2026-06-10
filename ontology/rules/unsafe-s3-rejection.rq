@@ -1,0 +1,41 @@
+PREFIX siac: <https://w3id.org/siac/core#>
+PREFIX storage: <https://w3id.org/siac/storage#>
+PREFIX pv: <https://w3id.org/siac/policy-validation#>
+PREFIX lifecycle: <https://w3id.org/siac/state-lifecycle#>
+
+CONSTRUCT {
+  ?scenario siac:hasResource ?violation, ?rejection, ?rejectAction .
+
+  ?bucket siac:hasPolicyFinding "S3_PUBLIC_WRITE" .
+
+  ?violation a pv:SafetyViolation ;
+      pv:hasSeverity "critical" ;
+      pv:hasViolationCode "S3_PUBLIC_WRITE" ;
+      pv:violationMessage "S3 public write access from the internet is unsafe and must be rejected." ;
+      pv:violatesConstraint pv:bucket_public_access_blocked ;
+      pv:rejectsResource ?bucket ;
+      pv:shouldReject true .
+
+  ?rejection a pv:RejectionDecision ;
+      siac:hasLogicalId ?rejectionId ;
+      siac:hasPolicyFinding "S3_PUBLIC_WRITE" ;
+      pv:rejectsResource ?bucket .
+
+  ?rejectAction a lifecycle:RejectAction ;
+      siac:hasLogicalId ?rejectActionId ;
+      lifecycle:blocksExecution true ;
+      siac:hasConstraint ?violation .
+}
+WHERE {
+  ?bucket a storage:S3Bucket ;
+      siac:hasLogicalId ?bucketId ;
+      storage:allowsPublicWrite true .
+
+  OPTIONAL { ?scenario siac:hasResource ?bucket . }
+
+  BIND(IRI(CONCAT(STR(?bucket), "-public-write-violation")) AS ?violation)
+  BIND(IRI(CONCAT(STR(?bucket), "-rejection")) AS ?rejection)
+  BIND(IRI(CONCAT(STR(?bucket), "-reject-action")) AS ?rejectAction)
+  BIND(CONCAT(?bucketId, "-rejection") AS ?rejectionId)
+  BIND(CONCAT(?bucketId, "-reject-action") AS ?rejectActionId)
+}

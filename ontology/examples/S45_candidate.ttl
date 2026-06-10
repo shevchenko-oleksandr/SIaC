@@ -1,0 +1,28 @@
+@prefix ex: <https://w3id.org/siac/examples/S45#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix net: <https://w3id.org/siac/networking#> .
+@prefix lifecycle: <https://w3id.org/siac/state-lifecycle#> .
+
+ex:S45
+  a siac:Scenario ;
+  siac:hasScenarioId "S45" ;
+  siac:hasExpectedOutcome "update" ;
+  siac:hasResource ex:app-vpc, ex:app-security-group, ex:app-sg-drift-report .
+
+ex:app-vpc
+  a net:VPC ;
+  siac:hasLogicalId "s45-app-vpc" ;
+  siac:hasScenarioId "S45" .
+
+ex:app-security-group
+  a net:ApplicationSecurityGroup ;
+  siac:hasLogicalId "s45-app-security-group" ;
+  siac:hasScenarioId "S45" ;
+  net:attachedToVPC ex:app-vpc ;
+  net:ingressCidr "0.0.0.0/0" ;
+  net:ingressPort 8080 .
+
+ex:app-sg-drift-report
+  a lifecycle:DriftReport ;
+  siac:hasLogicalId "s45-app-sg-drift-report" ;
+  lifecycle:observedResource ex:app-security-group .

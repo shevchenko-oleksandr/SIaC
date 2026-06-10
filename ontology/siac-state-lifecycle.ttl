@@ -1,0 +1,98 @@
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix lifecycle: <https://w3id.org/siac/state-lifecycle#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/siac/state-lifecycle>
+  a owl:Ontology ;
+  owl:versionInfo "0.1.0" ;
+  owl:imports <https://w3id.org/siac/core> ;
+  rdfs:label "SIaC state and lifecycle ontology" .
+
+lifecycle:CreateAction a owl:Class ; rdfs:subClassOf siac:Action .
+lifecycle:UpdateAction a owl:Class ; rdfs:subClassOf siac:Action .
+lifecycle:ReplaceAction a owl:Class ; rdfs:subClassOf siac:Action .
+lifecycle:DeleteAction a owl:Class ; rdfs:subClassOf siac:Action .
+lifecycle:SnapshotAction a owl:Class ; rdfs:subClassOf siac:Action .
+lifecycle:RollbackAction a owl:Class ; rdfs:subClassOf siac:Action .
+lifecycle:ApproveAction a owl:Class ; rdfs:subClassOf siac:Action .
+lifecycle:RejectAction a owl:Class ; rdfs:subClassOf siac:Action .
+lifecycle:VerifyAction a owl:Class ; rdfs:subClassOf siac:Action .
+lifecycle:CompensationAction a owl:Class ; rdfs:subClassOf siac:Action .
+lifecycle:ReconciliationAction a owl:Class ; rdfs:subClassOf lifecycle:UpdateAction .
+
+lifecycle:RollbackGraph a owl:Class ; rdfs:subClassOf siac:Plan .
+lifecycle:ActionGraph a owl:Class ; rdfs:subClassOf siac:Plan .
+lifecycle:ReversibilityClass a owl:Class .
+lifecycle:DriftReport a owl:Class ; rdfs:subClassOf siac:Resource .
+lifecycle:DriftFinding a owl:Class ; rdfs:subClassOf siac:Constraint .
+
+lifecycle:FullyReversible a lifecycle:ReversibilityClass .
+lifecycle:PartiallyReversible a lifecycle:ReversibilityClass .
+lifecycle:Irreversible a lifecycle:ReversibilityClass .
+
+lifecycle:requiresSnapshotBefore a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:hasGuard ;
+  rdfs:range lifecycle:SnapshotAction .
+
+lifecycle:requiresApprovalBefore a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:hasGuard ;
+  rdfs:range lifecycle:ApproveAction .
+
+lifecycle:hasRollbackPlan a owl:ObjectProperty ;
+  rdfs:range lifecycle:RollbackGraph .
+
+lifecycle:hasRollbackAction a owl:ObjectProperty ;
+  rdfs:domain lifecycle:RollbackGraph ;
+  rdfs:range siac:Action .
+
+lifecycle:hasActionNode a owl:ObjectProperty ;
+  rdfs:domain lifecycle:ActionGraph ;
+  rdfs:range siac:Action .
+
+lifecycle:targetsResource a owl:ObjectProperty ;
+  rdfs:domain siac:Action ;
+  rdfs:range siac:Resource .
+
+lifecycle:observedResource a owl:ObjectProperty ;
+  rdfs:domain lifecycle:DriftReport ;
+  rdfs:range siac:Resource .
+
+lifecycle:hasCurrentState a owl:ObjectProperty ;
+  rdfs:domain siac:Action ;
+  rdfs:range siac:CurrentState .
+
+lifecycle:hasDesiredState a owl:ObjectProperty ;
+  rdfs:domain siac:Action ;
+  rdfs:range siac:DesiredState .
+
+lifecycle:hasObservedState a owl:ObjectProperty ;
+  rdfs:domain lifecycle:DriftReport ;
+  rdfs:range siac:ObservedState .
+
+lifecycle:hasExpectedState a owl:ObjectProperty ;
+  rdfs:domain lifecycle:DriftReport ;
+  rdfs:range siac:DesiredState .
+
+lifecycle:hasDriftFinding a owl:ObjectProperty ;
+  rdfs:domain lifecycle:DriftReport ;
+  rdfs:range lifecycle:DriftFinding .
+
+lifecycle:requiresReconciliationAction a owl:ObjectProperty ;
+  rdfs:domain lifecycle:DriftReport ;
+  rdfs:range lifecycle:ReconciliationAction .
+
+lifecycle:hasReversibilityClass a owl:ObjectProperty ;
+  rdfs:domain siac:Action ;
+  rdfs:range lifecycle:ReversibilityClass .
+
+lifecycle:blocksExecution a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+lifecycle:actionOrder a owl:DatatypeProperty ; rdfs:range xsd:integer .
+lifecycle:approvalRequired a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+lifecycle:preservesResourceIdentity a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+lifecycle:replacementRequired a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+lifecycle:cpuUnits a owl:DatatypeProperty ; rdfs:range xsd:integer .
+lifecycle:memoryMiB a owl:DatatypeProperty ; rdfs:range xsd:integer .
+lifecycle:driftPath a owl:DatatypeProperty ; rdfs:range xsd:string .
+lifecycle:driftStatus a owl:DatatypeProperty ; rdfs:range xsd:string .

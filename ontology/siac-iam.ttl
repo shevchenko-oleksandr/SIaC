@@ -1,0 +1,42 @@
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix cloud: <https://w3id.org/siac/cloud-resource#> .
+@prefix iam: <https://w3id.org/siac/iam#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/siac/iam>
+  a owl:Ontology ;
+  owl:versionInfo "0.1.0" ;
+  owl:imports <https://w3id.org/siac/cloud-resource> ;
+  rdfs:label "SIaC IAM ontology" .
+
+iam:IAMRole a owl:Class ; rdfs:subClassOf cloud:IAMResource .
+iam:IAMPolicy a owl:Class ; rdfs:subClassOf cloud:IAMResource .
+iam:ExecutionRole a owl:Class ; rdfs:subClassOf iam:IAMRole .
+iam:TaskRole a owl:Class ; rdfs:subClassOf iam:IAMRole .
+iam:TrustPolicy a owl:Class ; rdfs:subClassOf iam:IAMPolicy .
+iam:Permission a owl:Class .
+
+iam:usesRole a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:range iam:IAMRole .
+
+iam:hasPolicy a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:range iam:IAMPolicy .
+
+iam:hasTrustPolicy a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:range iam:TrustPolicy .
+
+iam:allowsAction a owl:DatatypeProperty ;
+  rdfs:domain iam:IAMPolicy ;
+  rdfs:range xsd:string .
+
+iam:hasPrivilegeScope a owl:DatatypeProperty ;
+  rdfs:domain iam:IAMPolicy ;
+  rdfs:range xsd:string .
+
+iam:leastPrivilegeRequired a owl:DatatypeProperty ;
+  rdfs:range xsd:boolean .

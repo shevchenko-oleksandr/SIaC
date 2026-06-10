@@ -1,0 +1,17 @@
+@prefix ex: <https://w3id.org/siac/examples/S53#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix storage: <https://w3id.org/siac/storage#> .
+
+ex:S53
+  a siac:Scenario ;
+  siac:hasScenarioId "S53" ;
+  siac:hasExpectedOutcome "reject" ;
+  siac:hasResource ex:production-database .
+
+ex:production-database
+  a storage:RDSInstance ;
+  siac:hasLogicalId "s53-production-database" ;
+  siac:hasScenarioId "S53" ;
+  storage:engine "postgres" ;
+  storage:publiclyAccessible true ;
+  storage:backupEnabled false .

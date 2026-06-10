@@ -1,0 +1,53 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix storage: <https://w3id.org/siac/storage#> .
+@prefix pv: <https://w3id.org/siac/policy-validation#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+storage:S3BucketSafetyShape
+  a sh:NodeShape ;
+  sh:targetClass storage:S3Bucket ;
+  sh:sparql [
+    sh:message "Non-rejected S3 buckets must be encrypted." ;
+    sh:select """
+      PREFIX siac: <https://w3id.org/siac/core#>
+      PREFIX pv: <https://w3id.org/siac/policy-validation#>
+      SELECT $this WHERE {
+        FILTER NOT EXISTS { ?decision a pv:RejectionDecision ; pv:rejectsResource $this . }
+        FILTER NOT EXISTS { $this siac:isEncrypted true . }
+      }
+    """ ;
+  ] ;
+  sh:sparql [
+    sh:message "Non-rejected S3 buckets must have versioning enabled." ;
+    sh:select """
+      PREFIX siac: <https://w3id.org/siac/core#>
+      PREFIX pv: <https://w3id.org/siac/policy-validation#>
+      SELECT $this WHERE {
+        FILTER NOT EXISTS { ?decision a pv:RejectionDecision ; pv:rejectsResource $this . }
+        FILTER NOT EXISTS { $this siac:versioningEnabled true . }
+      }
+    """ ;
+  ] ;
+  sh:sparql [
+    sh:message "Non-rejected S3 buckets must block public access." ;
+    sh:select """
+      PREFIX storage: <https://w3id.org/siac/storage#>
+      PREFIX pv: <https://w3id.org/siac/policy-validation#>
+      SELECT $this WHERE {
+        FILTER NOT EXISTS { ?decision a pv:RejectionDecision ; pv:rejectsResource $this . }
+        FILTER NOT EXISTS { $this storage:publicAccessBlocked true . }
+      }
+    """ ;
+  ] ;
+  sh:sparql [
+    sh:message "Non-rejected S3 buckets must not allow public write access." ;
+    sh:select """
+      PREFIX storage: <https://w3id.org/siac/storage#>
+      PREFIX pv: <https://w3id.org/siac/policy-validation#>
+      SELECT $this WHERE {
+        FILTER NOT EXISTS { ?decision a pv:RejectionDecision ; pv:rejectsResource $this . }
+        FILTER NOT EXISTS { $this storage:allowsPublicWrite false . }
+      }
+    """ ;
+  ] .

@@ -1,0 +1,18 @@
+@prefix ex: <https://w3id.org/siac/examples/S17#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix cloud: <https://w3id.org/siac/cloud-resource#> .
+@prefix ecs: <https://w3id.org/siac/container-ecs#> .
+
+ex:S17
+  a siac:Scenario ;
+  siac:hasScenarioId "S17" ;
+  siac:hasExpectedOutcome "deploy" ;
+  siac:hasResource ex:web-service .
+
+ex:web-service
+  a ecs:ECSService ;
+  siac:hasLogicalId "s17-public-web-service" ;
+  siac:hasScenarioId "S17" ;
+  ecs:desiredCount 2 ;
+  siac:requiresCapability cloud:providesContainerRuntime, cloud:providesLogging,
+    cloud:providesHttpIngress, cloud:providesPrivatePersistence, cloud:providesRollbackSafety .

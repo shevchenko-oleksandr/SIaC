@@ -1,0 +1,38 @@
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix mapping: <https://w3id.org/siac/backend-mapping#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/siac/backend-mapping>
+  a owl:Ontology ;
+  owl:versionInfo "0.1.0" ;
+  owl:imports <https://w3id.org/siac/core> ;
+  rdfs:label "SIaC backend mapping ontology" .
+
+mapping:BackendMapping a owl:Class ; rdfs:subClassOf siac:Mapping .
+mapping:TerraformMapping a owl:Class ; rdfs:subClassOf mapping:BackendMapping .
+mapping:OpenTofuMapping a owl:Class ; rdfs:subClassOf mapping:BackendMapping .
+mapping:PulumiMapping a owl:Class ; rdfs:subClassOf mapping:BackendMapping .
+mapping:AWSAPIMapping a owl:Class ; rdfs:subClassOf mapping:BackendMapping .
+
+mapping:backendType a owl:DatatypeProperty ; rdfs:range xsd:string .
+mapping:terraformType a owl:DatatypeProperty ; rdfs:range xsd:string .
+mapping:terraformAttribute a owl:DatatypeProperty ; rdfs:range xsd:string .
+mapping:preservesStateIdentity a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+
+mapping:aws_vpc a mapping:TerraformMapping ; mapping:terraformType "aws_vpc" .
+mapping:aws_subnet a mapping:TerraformMapping ; mapping:terraformType "aws_subnet" .
+mapping:aws_security_group a mapping:TerraformMapping ; mapping:terraformType "aws_security_group" .
+mapping:aws_lb a mapping:TerraformMapping ; mapping:terraformType "aws_lb" .
+mapping:aws_lb_listener a mapping:TerraformMapping ; mapping:terraformType "aws_lb_listener" .
+mapping:aws_lb_target_group a mapping:TerraformMapping ; mapping:terraformType "aws_lb_target_group" .
+mapping:aws_ecs_cluster a mapping:TerraformMapping ; mapping:terraformType "aws_ecs_cluster" .
+mapping:aws_ecs_task_definition a mapping:TerraformMapping ; mapping:terraformType "aws_ecs_task_definition" .
+mapping:aws_ecs_service a mapping:TerraformMapping ; mapping:terraformType "aws_ecs_service" .
+mapping:aws_ecr_repository a mapping:TerraformMapping ; mapping:terraformType "aws_ecr_repository" .
+mapping:aws_iam_role a mapping:TerraformMapping ; mapping:terraformType "aws_iam_role" .
+mapping:aws_cloudwatch_log_group a mapping:TerraformMapping ; mapping:terraformType "aws_cloudwatch_log_group" .
+mapping:aws_db_instance a mapping:TerraformMapping ; mapping:terraformType "aws_db_instance" .
+mapping:aws_db_subnet_group a mapping:TerraformMapping ; mapping:terraformType "aws_db_subnet_group" .
+mapping:aws_s3_bucket a mapping:TerraformMapping ; mapping:terraformType "aws_s3_bucket" .

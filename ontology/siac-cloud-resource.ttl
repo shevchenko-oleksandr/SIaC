@@ -1,0 +1,25 @@
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix cloud: <https://w3id.org/siac/cloud-resource#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://w3id.org/siac/cloud-resource>
+  a owl:Ontology ;
+  owl:versionInfo "0.1.0" ;
+  owl:imports <https://w3id.org/siac/core> ;
+  rdfs:label "SIaC cloud resource ontology" .
+
+cloud:CloudResource a owl:Class ; rdfs:subClassOf siac:Resource .
+cloud:NetworkResource a owl:Class ; rdfs:subClassOf cloud:CloudResource .
+cloud:ComputeResource a owl:Class ; rdfs:subClassOf cloud:CloudResource .
+cloud:StorageResource a owl:Class ; rdfs:subClassOf cloud:CloudResource .
+cloud:IAMResource a owl:Class ; rdfs:subClassOf cloud:CloudResource .
+cloud:ObservabilityResource a owl:Class ; rdfs:subClassOf cloud:CloudResource .
+cloud:BackendArtifact a owl:Class ; rdfs:subClassOf siac:Resource .
+
+cloud:providesHttpIngress a siac:Capability .
+cloud:providesPrivatePersistence a siac:Capability .
+cloud:providesObjectStorage a siac:Capability .
+cloud:providesContainerRuntime a siac:Capability .
+cloud:providesLogging a siac:Capability .
+cloud:providesRollbackSafety a siac:Capability .

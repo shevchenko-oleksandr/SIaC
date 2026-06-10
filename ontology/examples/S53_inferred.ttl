@@ -1,0 +1,42 @@
+@prefix ex: <https://w3id.org/siac/examples/S53#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix storage: <https://w3id.org/siac/storage#> .
+@prefix pv: <https://w3id.org/siac/policy-validation#> .
+@prefix lifecycle: <https://w3id.org/siac/state-lifecycle#> .
+
+ex:S53
+  a siac:Scenario ;
+  siac:hasScenarioId "S53" ;
+  siac:hasExpectedOutcome "reject" ;
+  siac:hasResource ex:production-database, ex:production-database-public-access-violation,
+    ex:production-database-rejection, ex:production-database-reject-action .
+
+ex:production-database
+  a storage:RDSInstance ;
+  siac:hasLogicalId "s53-production-database" ;
+  siac:hasScenarioId "S53" ;
+  storage:engine "postgres" ;
+  storage:publiclyAccessible true ;
+  storage:backupEnabled false ;
+  siac:hasPolicyFinding "RDS_PUBLIC_ACCESS" .
+
+ex:production-database-public-access-violation
+  a pv:SafetyViolation ;
+  pv:hasSeverity "critical" ;
+  pv:hasViolationCode "RDS_PUBLIC_ACCESS" ;
+  pv:violationMessage "Production database public access from the internet is unsafe and must be rejected." ;
+  pv:violatesConstraint pv:database_not_public ;
+  pv:rejectsResource ex:production-database ;
+  pv:shouldReject true .
+
+ex:production-database-rejection
+  a pv:RejectionDecision ;
+  siac:hasLogicalId "s53-production-database-rejection" ;
+  siac:hasPolicyFinding "RDS_PUBLIC_ACCESS" ;
+  pv:rejectsResource ex:production-database .
+
+ex:production-database-reject-action
+  a lifecycle:RejectAction ;
+  siac:hasLogicalId "s53-production-database-reject-action" ;
+  lifecycle:blocksExecution true ;
+  siac:hasConstraint ex:production-database-public-access-violation .

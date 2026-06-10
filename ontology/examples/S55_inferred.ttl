@@ -1,0 +1,44 @@
+@prefix ex: <https://w3id.org/siac/examples/S55#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix storage: <https://w3id.org/siac/storage#> .
+@prefix pv: <https://w3id.org/siac/policy-validation#> .
+@prefix lifecycle: <https://w3id.org/siac/state-lifecycle#> .
+
+ex:S55
+  a siac:Scenario ;
+  siac:hasScenarioId "S55" ;
+  siac:hasExpectedOutcome "reject" ;
+  siac:hasResource ex:upload-bucket, ex:upload-bucket-public-write-violation,
+    ex:upload-bucket-rejection, ex:upload-bucket-reject-action .
+
+ex:upload-bucket
+  a storage:S3Bucket ;
+  siac:hasLogicalId "s55-upload-bucket" ;
+  siac:hasScenarioId "S55" ;
+  storage:bucketPurpose "uploads" ;
+  storage:allowsPublicWrite true ;
+  storage:publicAccessBlocked false ;
+  siac:isEncrypted false ;
+  siac:versioningEnabled false ;
+  siac:hasPolicyFinding "S3_PUBLIC_WRITE" .
+
+ex:upload-bucket-public-write-violation
+  a pv:SafetyViolation ;
+  pv:hasSeverity "critical" ;
+  pv:hasViolationCode "S3_PUBLIC_WRITE" ;
+  pv:violationMessage "S3 public write access from the internet is unsafe and must be rejected." ;
+  pv:violatesConstraint pv:bucket_public_access_blocked ;
+  pv:rejectsResource ex:upload-bucket ;
+  pv:shouldReject true .
+
+ex:upload-bucket-rejection
+  a pv:RejectionDecision ;
+  siac:hasLogicalId "s55-upload-bucket-rejection" ;
+  siac:hasPolicyFinding "S3_PUBLIC_WRITE" ;
+  pv:rejectsResource ex:upload-bucket .
+
+ex:upload-bucket-reject-action
+  a lifecycle:RejectAction ;
+  siac:hasLogicalId "s55-upload-bucket-reject-action" ;
+  lifecycle:blocksExecution true ;
+  siac:hasConstraint ex:upload-bucket-public-write-violation .

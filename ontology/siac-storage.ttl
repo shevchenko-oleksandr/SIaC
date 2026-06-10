@@ -1,0 +1,65 @@
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix cloud: <https://w3id.org/siac/cloud-resource#> .
+@prefix net: <https://w3id.org/siac/networking#> .
+@prefix iam: <https://w3id.org/siac/iam#> .
+@prefix storage: <https://w3id.org/siac/storage#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/siac/storage>
+  a owl:Ontology ;
+  owl:versionInfo "0.1.0" ;
+  owl:imports <https://w3id.org/siac/cloud-resource>, <https://w3id.org/siac/networking>, <https://w3id.org/siac/iam> ;
+  rdfs:label "SIaC storage ontology" .
+
+storage:RDSInstance a owl:Class ; rdfs:subClassOf cloud:StorageResource .
+storage:DBSubnetGroup a owl:Class ; rdfs:subClassOf cloud:StorageResource .
+storage:S3Bucket a owl:Class ; rdfs:subClassOf cloud:StorageResource .
+storage:BucketPolicy a owl:Class ; rdfs:subClassOf cloud:StorageResource .
+storage:BucketEncryption a owl:Class ; rdfs:subClassOf cloud:StorageResource .
+storage:BucketVersioning a owl:Class ; rdfs:subClassOf cloud:StorageResource .
+storage:BackupPolicy a owl:Class ; rdfs:subClassOf siac:Constraint .
+storage:VersioningPolicy a owl:Class ; rdfs:subClassOf siac:Constraint .
+
+storage:usesDBSubnetGroup a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:domain storage:RDSInstance ;
+  rdfs:range storage:DBSubnetGroup .
+
+storage:usesDatabaseSecurityGroup a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:domain storage:RDSInstance ;
+  rdfs:range net:DatabaseSecurityGroup .
+
+storage:requiresBackup a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:hasConstraint ;
+  rdfs:range storage:BackupPolicy .
+
+storage:hasBucketPolicy a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:domain storage:S3Bucket ;
+  rdfs:range storage:BucketPolicy .
+
+storage:hasBucketEncryption a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:domain storage:S3Bucket ;
+  rdfs:range storage:BucketEncryption .
+
+storage:hasBucketVersioning a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:domain storage:S3Bucket ;
+  rdfs:range storage:BucketVersioning .
+
+storage:taskRolePolicyForBucket a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:domain iam:IAMPolicy ;
+  rdfs:range storage:S3Bucket .
+
+storage:engine a owl:DatatypeProperty ; rdfs:range xsd:string .
+storage:backupEnabled a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+storage:publiclyAccessible a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+storage:publicAccessBlocked a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+storage:allowsPublicRead a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+storage:allowsPublicWrite a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+storage:bucketPurpose a owl:DatatypeProperty ; rdfs:range xsd:string .

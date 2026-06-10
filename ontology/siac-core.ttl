@@ -1,0 +1,98 @@
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/siac/core>
+  a owl:Ontology ;
+  owl:versionInfo "0.1.0" ;
+  rdfs:label "SIaC core ontology" ;
+  rdfs:comment "Provider-independent SIaC concepts for requirements, resources, capabilities, dependencies, states, actions, constraints, and backend mappings." .
+
+siac:Resource a owl:Class ;
+  rdfs:label "Resource" ;
+  rdfs:comment "An entity participating in deployment reasoning, validation, planning, or backend mapping." .
+
+siac:Requirement a owl:Class ;
+  rdfs:label "Requirement" ;
+  rdfs:comment "A user-level or system-level condition that must be satisfied." .
+
+siac:Capability a owl:Class ;
+  rdfs:label "Capability" ;
+  rdfs:comment "A functional ability provided by a resource or required by an intent." .
+
+siac:Constraint a owl:Class ;
+  rdfs:label "Constraint" ;
+  rdfs:comment "A structural, policy, provider, security, lifecycle, or cost rule." .
+
+siac:State a owl:Class .
+siac:Action a owl:Class .
+siac:Mapping a owl:Class .
+siac:Plan a owl:Class .
+siac:Scenario a owl:Class .
+
+siac:DesiredState a owl:Class ; rdfs:subClassOf siac:State .
+siac:CurrentState a owl:Class ; rdfs:subClassOf siac:State .
+siac:ObservedState a owl:Class ; rdfs:subClassOf siac:State .
+siac:FailedState a owl:Class ; rdfs:subClassOf siac:State .
+siac:RejectedState a owl:Class ; rdfs:subClassOf siac:State .
+
+siac:dependsOn a owl:ObjectProperty ;
+  rdfs:label "depends on" ;
+  rdfs:comment "Links resources, actions, or plans to prerequisites that must exist or run first." .
+
+siac:requiresCapability a owl:ObjectProperty ;
+  rdfs:range siac:Capability ;
+  rdfs:comment "Links a requirement, resource, or intent node to a capability it requires." .
+
+siac:providesCapability a owl:ObjectProperty ;
+  rdfs:domain siac:Resource ;
+  rdfs:range siac:Capability .
+
+siac:satisfiesRequirement a owl:ObjectProperty ;
+  rdfs:domain siac:Resource ;
+  rdfs:range siac:Requirement .
+
+siac:hasState a owl:ObjectProperty ;
+  rdfs:domain siac:Resource ;
+  rdfs:range siac:State .
+
+siac:hasAction a owl:ObjectProperty ;
+  rdfs:domain siac:Resource ;
+  rdfs:range siac:Action .
+
+siac:hasConstraint a owl:ObjectProperty ;
+  rdfs:range siac:Constraint .
+
+siac:hasGuard a owl:ObjectProperty ;
+  rdfs:domain siac:Action ;
+  rdfs:comment "Links an action to a constraint, precondition, approval, snapshot, or verification guard." .
+
+siac:hasCompensatingAction a owl:ObjectProperty ;
+  rdfs:range siac:Action ;
+  rdfs:comment "Links an action or rollback graph to an action that compensates for a failed or reversed transition." .
+
+siac:mappedTo a owl:ObjectProperty ;
+  rdfs:domain siac:Resource ;
+  rdfs:range siac:Mapping .
+
+siac:belongsToScenario a owl:ObjectProperty ;
+  rdfs:range siac:Scenario .
+
+siac:hasResource a owl:ObjectProperty ;
+  rdfs:domain siac:Scenario ;
+  rdfs:comment "Links a scenario to resources, validation artifacts, decisions, and lifecycle actions that belong to the scenario graph." .
+
+siac:hasName a owl:DatatypeProperty ; rdfs:range xsd:string .
+siac:hasLogicalId a owl:DatatypeProperty ; rdfs:range xsd:string .
+siac:hasProviderId a owl:DatatypeProperty ; rdfs:range xsd:string .
+siac:hasScenarioId a owl:DatatypeProperty ; rdfs:range xsd:string .
+siac:hasExpectedOutcome a owl:DatatypeProperty ; rdfs:range xsd:string .
+siac:hasPort a owl:DatatypeProperty ; rdfs:range xsd:integer .
+siac:hasCidr a owl:DatatypeProperty ; rdfs:range xsd:string .
+siac:hasRegion a owl:DatatypeProperty ; rdfs:range xsd:string .
+siac:isPublic a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+siac:isEncrypted a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+siac:versioningEnabled a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+siac:hasPolicyFinding a owl:DatatypeProperty ; rdfs:range xsd:string .

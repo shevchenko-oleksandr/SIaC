@@ -1,0 +1,19 @@
+@prefix ex: <https://w3id.org/siac/examples/S35#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix lifecycle: <https://w3id.org/siac/state-lifecycle#> .
+
+ex:S35
+  a siac:Scenario ;
+  siac:hasScenarioId "S35" ;
+  siac:hasExpectedOutcome "update" ;
+  siac:hasResource ex:existing-service, ex:service-size-update .
+
+ex:existing-service
+  a siac:Resource ;
+  siac:hasLogicalId "s35-existing-ecs-service" ;
+  siac:hasScenarioId "S35" .
+
+ex:service-size-update
+  a lifecycle:UpdateAction ;
+  siac:hasLogicalId "s35-service-size-update" ;
+  lifecycle:targetsResource ex:existing-service .

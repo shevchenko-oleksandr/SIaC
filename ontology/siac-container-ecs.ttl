@@ -1,0 +1,62 @@
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix cloud: <https://w3id.org/siac/cloud-resource#> .
+@prefix net: <https://w3id.org/siac/networking#> .
+@prefix iam: <https://w3id.org/siac/iam#> .
+@prefix ecs: <https://w3id.org/siac/container-ecs#> .
+@prefix obs: <https://w3id.org/siac/observability#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/siac/container-ecs>
+  a owl:Ontology ;
+  owl:versionInfo "0.1.0" ;
+  owl:imports <https://w3id.org/siac/cloud-resource>, <https://w3id.org/siac/networking>, <https://w3id.org/siac/iam>, <https://w3id.org/siac/observability> ;
+  rdfs:label "SIaC ECS/Fargate ontology" .
+
+ecs:ECSCluster a owl:Class ; rdfs:subClassOf cloud:ComputeResource .
+ecs:ECSService a owl:Class ; rdfs:subClassOf cloud:ComputeResource .
+ecs:ECSTaskDefinition a owl:Class ; rdfs:subClassOf cloud:ComputeResource .
+ecs:FargateTask a owl:Class ; rdfs:subClassOf cloud:ComputeResource .
+ecs:ContainerImage a owl:Class ; rdfs:subClassOf siac:Resource .
+ecs:ECRRepository a owl:Class ; rdfs:subClassOf cloud:StorageResource .
+
+ecs:runsOnCluster a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:domain ecs:ECSService ;
+  rdfs:range ecs:ECSCluster .
+
+ecs:usesTaskDefinition a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:domain ecs:ECSService ;
+  rdfs:range ecs:ECSTaskDefinition .
+
+ecs:pullsImageFrom a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:domain ecs:ECSTaskDefinition ;
+  rdfs:range ecs:ECRRepository .
+
+ecs:registeredInTargetGroup a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:domain ecs:ECSService ;
+  rdfs:range net:TargetGroup .
+
+ecs:usesExecutionRole a owl:ObjectProperty ;
+  rdfs:subPropertyOf iam:usesRole ;
+  rdfs:domain ecs:ECSTaskDefinition ;
+  rdfs:range iam:ExecutionRole .
+
+ecs:usesTaskRole a owl:ObjectProperty ;
+  rdfs:subPropertyOf iam:usesRole ;
+  rdfs:domain ecs:ECSTaskDefinition ;
+  rdfs:range iam:TaskRole .
+
+ecs:writesLogsTo a owl:ObjectProperty ;
+  rdfs:subPropertyOf siac:dependsOn ;
+  rdfs:domain ecs:ECSTaskDefinition ;
+  rdfs:range obs:LogGroup .
+
+ecs:desiredCount a owl:DatatypeProperty ; rdfs:range xsd:integer .
+ecs:containerPort a owl:DatatypeProperty ; rdfs:range xsd:integer .
+ecs:launchType a owl:DatatypeProperty ; rdfs:range xsd:string .
+ecs:imageUri a owl:DatatypeProperty ; rdfs:range xsd:string .

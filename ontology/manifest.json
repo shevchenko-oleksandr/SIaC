@@ -1,0 +1,76 @@
+{
+  "artifact": "SIaC ontology",
+  "version": "0.1.0",
+  "scope": [
+    "AWS ECS/Fargate service planning",
+    "public ALB endpoint completion",
+    "private RDS placement and rollback guards",
+    "S3 public-write rejection",
+    "ECS update action completion",
+    "drift detection and reconciliation",
+    "unsafe public RDS rejection",
+    "CloudWatch logging",
+    "IAM least-privilege checks",
+    "Terraform backend mapping"
+  ],
+  "modules": [
+    "siac-core.ttl",
+    "siac-cloud-resource.ttl",
+    "siac-networking.ttl",
+    "siac-iam.ttl",
+    "siac-container-ecs.ttl",
+    "siac-storage.ttl",
+    "siac-observability.ttl",
+    "siac-state-lifecycle.ttl",
+    "siac-policy-validation.ttl",
+    "siac-backend-mapping.ttl"
+  ],
+  "shacl": [
+    "shacl/ecs-service-shapes.ttl",
+    "shacl/rds-shapes.ttl",
+    "shacl/s3-shapes.ttl",
+    "shacl/security-policy-shapes.ttl",
+    "shacl/lifecycle-shapes.ttl"
+  ],
+  "rules": [
+    "rules/ecs-completion.rq",
+    "rules/public-endpoint-completion.rq",
+    "rules/private-rds-completion.rq",
+    "rules/rollback-guards.rq",
+    "rules/update-action-completion.rq",
+    "rules/drift-reconciliation.rq",
+    "rules/unsafe-rds-rejection.rq",
+    "rules/unsafe-s3-rejection.rq"
+  ],
+  "examples": {
+    "S01": [
+      "examples/S01_candidate.ttl",
+      "examples/S01_inferred.ttl"
+    ],
+    "S17": [
+      "examples/S17_candidate.ttl",
+      "examples/S17_inferred.ttl"
+    ],
+    "S35": [
+      "examples/S35_candidate.ttl",
+      "examples/S35_inferred.ttl"
+    ],
+    "S45": [
+      "examples/S45_candidate.ttl",
+      "examples/S45_inferred.ttl"
+    ],
+    "S53": [
+      "examples/S53_candidate.ttl",
+      "examples/S53_inferred.ttl"
+    ],
+    "S55": [
+      "examples/S55_candidate.ttl",
+      "examples/S55_inferred.ttl"
+    ]
+  },
+  "validation_notes": [
+    "The ontology is a controlled research artifact, not a full AWS ontology.",
+    "SHACL files encode required completeness and safety constraints for the selected scenarios.",
+    "SPARQL CONSTRUCT files encode deterministic inference rules used by the artifact plan."
+  ]
+}

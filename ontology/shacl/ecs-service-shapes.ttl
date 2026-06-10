@@ -1,0 +1,66 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix ecs: <https://w3id.org/siac/container-ecs#> .
+@prefix net: <https://w3id.org/siac/networking#> .
+@prefix iam: <https://w3id.org/siac/iam#> .
+@prefix obs: <https://w3id.org/siac/observability#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ecs:ECSServiceShape
+  a sh:NodeShape ;
+  sh:targetClass ecs:ECSService ;
+  sh:property [
+    sh:path ecs:runsOnCluster ;
+    sh:minCount 1 ;
+    sh:class ecs:ECSCluster ;
+    sh:message "Every ECS service must run on an ECS cluster." ;
+  ] ;
+  sh:property [
+    sh:path ecs:usesTaskDefinition ;
+    sh:minCount 1 ;
+    sh:class ecs:ECSTaskDefinition ;
+    sh:message "Every ECS service must reference a task definition." ;
+  ] ;
+  sh:property [
+    sh:path net:hasSecurityGroup ;
+    sh:minCount 1 ;
+    sh:class net:ApplicationSecurityGroup ;
+    sh:message "Every ECS service must have an application security group." ;
+  ] ;
+  sh:property [
+    sh:path ecs:desiredCount ;
+    sh:minCount 1 ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive 1 ;
+    sh:message "Every ECS service must have desiredCount >= 1." ;
+  ] .
+
+ecs:ECSTaskDefinitionShape
+  a sh:NodeShape ;
+  sh:targetClass ecs:ECSTaskDefinition ;
+  sh:property [
+    sh:path ecs:usesExecutionRole ;
+    sh:minCount 1 ;
+    sh:class iam:ExecutionRole ;
+    sh:message "Every ECS task definition must use an execution role." ;
+  ] ;
+  sh:property [
+    sh:path ecs:pullsImageFrom ;
+    sh:minCount 1 ;
+    sh:class ecs:ECRRepository ;
+    sh:message "Every ECS task definition must reference an ECR repository or validated image source." ;
+  ] ;
+  sh:property [
+    sh:path ecs:writesLogsTo ;
+    sh:minCount 1 ;
+    sh:class obs:LogGroup ;
+    sh:message "Every ECS task definition must write logs to a CloudWatch log group." ;
+  ] ;
+  sh:property [
+    sh:path ecs:containerPort ;
+    sh:minCount 1 ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive 1 ;
+    sh:maxInclusive 65535 ;
+    sh:message "Every ECS task definition must declare a valid container port." ;
+  ] .

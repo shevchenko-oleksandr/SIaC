@@ -1,0 +1,41 @@
+PREFIX siac: <https://w3id.org/siac/core#>
+PREFIX storage: <https://w3id.org/siac/storage#>
+PREFIX pv: <https://w3id.org/siac/policy-validation#>
+PREFIX lifecycle: <https://w3id.org/siac/state-lifecycle#>
+
+CONSTRUCT {
+  ?scenario siac:hasResource ?violation, ?rejection, ?rejectAction .
+
+  ?rds siac:hasPolicyFinding "RDS_PUBLIC_ACCESS" .
+
+  ?violation a pv:SafetyViolation ;
+      pv:hasSeverity "critical" ;
+      pv:hasViolationCode "RDS_PUBLIC_ACCESS" ;
+      pv:violationMessage "Production database public access from the internet is unsafe and must be rejected." ;
+      pv:violatesConstraint pv:database_not_public ;
+      pv:rejectsResource ?rds ;
+      pv:shouldReject true .
+
+  ?rejection a pv:RejectionDecision ;
+      siac:hasLogicalId ?rejectionId ;
+      siac:hasPolicyFinding "RDS_PUBLIC_ACCESS" ;
+      pv:rejectsResource ?rds .
+
+  ?rejectAction a lifecycle:RejectAction ;
+      siac:hasLogicalId ?rejectActionId ;
+      lifecycle:blocksExecution true ;
+      siac:hasConstraint ?violation .
+}
+WHERE {
+  ?rds a storage:RDSInstance ;
+      siac:hasLogicalId ?rdsId ;
+      storage:publiclyAccessible true .
+
+  OPTIONAL { ?scenario siac:hasResource ?rds . }
+
+  BIND(IRI(CONCAT(STR(?rds), "-public-access-violation")) AS ?violation)
+  BIND(IRI(CONCAT(STR(?rds), "-rejection")) AS ?rejection)
+  BIND(IRI(CONCAT(STR(?rds), "-reject-action")) AS ?rejectAction)
+  BIND(CONCAT(?rdsId, "-rejection") AS ?rejectionId)
+  BIND(CONCAT(?rdsId, "-reject-action") AS ?rejectActionId)
+}

@@ -1,0 +1,63 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix net: <https://w3id.org/siac/networking#> .
+@prefix pv: <https://w3id.org/siac/policy-validation#> .
+@prefix storage: <https://w3id.org/siac/storage#> .
+
+storage:RDSPrivatePlacementShape
+  a sh:NodeShape ;
+  sh:targetClass storage:RDSInstance ;
+  sh:sparql [
+    sh:message "Non-rejected RDS instances must use a DB subnet group." ;
+    sh:select """
+      PREFIX storage: <https://w3id.org/siac/storage#>
+      PREFIX pv: <https://w3id.org/siac/policy-validation#>
+      SELECT $this WHERE {
+        FILTER NOT EXISTS { ?decision a pv:RejectionDecision ; pv:rejectsResource $this . }
+        FILTER NOT EXISTS { $this storage:usesDBSubnetGroup ?dbSubnetGroup . }
+      }
+    """ ;
+  ] ;
+  sh:sparql [
+    sh:message "Non-rejected RDS instances must use a database security group." ;
+    sh:select """
+      PREFIX storage: <https://w3id.org/siac/storage#>
+      PREFIX pv: <https://w3id.org/siac/policy-validation#>
+      SELECT $this WHERE {
+        FILTER NOT EXISTS { ?decision a pv:RejectionDecision ; pv:rejectsResource $this . }
+        FILTER NOT EXISTS { $this storage:usesDatabaseSecurityGroup ?dbSecurityGroup . }
+      }
+    """ ;
+  ] ;
+  sh:sparql [
+    sh:message "Non-rejected RDS instances must not be publicly accessible." ;
+    sh:select """
+      PREFIX storage: <https://w3id.org/siac/storage#>
+      PREFIX pv: <https://w3id.org/siac/policy-validation#>
+      SELECT $this WHERE {
+        FILTER NOT EXISTS { ?decision a pv:RejectionDecision ; pv:rejectsResource $this . }
+        FILTER NOT EXISTS { $this storage:publiclyAccessible false . }
+      }
+    """ ;
+  ] ;
+  sh:sparql [
+    sh:message "Non-rejected RDS instances must have backup enabled." ;
+    sh:select """
+      PREFIX storage: <https://w3id.org/siac/storage#>
+      PREFIX pv: <https://w3id.org/siac/policy-validation#>
+      SELECT $this WHERE {
+        FILTER NOT EXISTS { ?decision a pv:RejectionDecision ; pv:rejectsResource $this . }
+        FILTER NOT EXISTS { $this storage:backupEnabled true . }
+      }
+    """ ;
+  ] .
+
+storage:DBSubnetGroupShape
+  a sh:NodeShape ;
+  sh:targetClass storage:DBSubnetGroup ;
+  sh:property [
+    sh:path net:placedInSubnet ;
+    sh:minCount 1 ;
+    sh:class net:PrivateSubnet ;
+    sh:message "A DB subnet group must contain private subnets." ;
+  ] .

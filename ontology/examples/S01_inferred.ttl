@@ -1,0 +1,73 @@
+@prefix ex: <https://w3id.org/siac/examples/S01#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix cloud: <https://w3id.org/siac/cloud-resource#> .
+@prefix net: <https://w3id.org/siac/networking#> .
+@prefix iam: <https://w3id.org/siac/iam#> .
+@prefix ecs: <https://w3id.org/siac/container-ecs#> .
+@prefix obs: <https://w3id.org/siac/observability#> .
+@prefix mapping: <https://w3id.org/siac/backend-mapping#> .
+
+ex:S01
+  a siac:Scenario ;
+  siac:hasScenarioId "S01" ;
+  siac:hasExpectedOutcome "deploy" ;
+  siac:hasResource ex:web-service, ex:web-service-cluster, ex:web-service-task-definition,
+    ex:web-service-execution-role, ex:web-service-ecr-repository, ex:web-service-log-group,
+    ex:web-service-app-sg, ex:web-service-vpc .
+
+ex:web-service
+  a ecs:ECSService ;
+  siac:hasLogicalId "s01-web-service" ;
+  siac:hasScenarioId "S01" ;
+  ecs:desiredCount 1 ;
+  ecs:runsOnCluster ex:web-service-cluster ;
+  ecs:usesTaskDefinition ex:web-service-task-definition ;
+  net:hasSecurityGroup ex:web-service-app-sg ;
+  siac:requiresCapability cloud:providesContainerRuntime, cloud:providesLogging ;
+  siac:dependsOn ex:web-service-cluster, ex:web-service-task-definition, ex:web-service-app-sg ;
+  siac:mappedTo mapping:aws_ecs_service .
+
+ex:web-service-cluster
+  a ecs:ECSCluster ;
+  siac:hasLogicalId "s01-web-service-cluster" ;
+  siac:mappedTo mapping:aws_ecs_cluster .
+
+ex:web-service-task-definition
+  a ecs:ECSTaskDefinition ;
+  siac:hasLogicalId "s01-web-service-task-definition" ;
+  ecs:containerPort 8080 ;
+  ecs:usesExecutionRole ex:web-service-execution-role ;
+  ecs:pullsImageFrom ex:web-service-ecr-repository ;
+  ecs:writesLogsTo ex:web-service-log-group ;
+  siac:dependsOn ex:web-service-execution-role, ex:web-service-ecr-repository, ex:web-service-log-group ;
+  siac:mappedTo mapping:aws_ecs_task_definition .
+
+ex:web-service-execution-role
+  a iam:ExecutionRole ;
+  siac:hasLogicalId "s01-web-service-execution-role" ;
+  iam:leastPrivilegeRequired true ;
+  siac:mappedTo mapping:aws_iam_role .
+
+ex:web-service-ecr-repository
+  a ecs:ECRRepository ;
+  siac:hasLogicalId "s01-web-service-ecr-repository" ;
+  siac:mappedTo mapping:aws_ecr_repository .
+
+ex:web-service-log-group
+  a obs:LogGroup ;
+  siac:hasLogicalId "s01-web-service-log-group" ;
+  obs:loggingEnabled true ;
+  obs:logRetentionDays 7 ;
+  siac:mappedTo mapping:aws_cloudwatch_log_group .
+
+ex:web-service-app-sg
+  a net:ApplicationSecurityGroup ;
+  siac:hasLogicalId "s01-web-service-app-sg" ;
+  net:attachedToVPC ex:web-service-vpc ;
+  siac:dependsOn ex:web-service-vpc ;
+  siac:mappedTo mapping:aws_security_group .
+
+ex:web-service-vpc
+  a net:VPC ;
+  siac:hasLogicalId "s01-web-service-vpc" ;
+  siac:mappedTo mapping:aws_vpc .

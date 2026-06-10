@@ -1,0 +1,57 @@
+@prefix ex: <https://w3id.org/siac/examples/S35#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix lifecycle: <https://w3id.org/siac/state-lifecycle#> .
+
+ex:S35
+  a siac:Scenario ;
+  siac:hasScenarioId "S35" ;
+  siac:hasExpectedOutcome "update" ;
+  siac:hasResource ex:existing-service, ex:service-size-update,
+    ex:service-size-update-current-state, ex:service-size-update-desired-state,
+    ex:service-size-update-action-graph, ex:service-size-update-rollback-graph,
+    ex:service-size-update-compensation-action .
+
+ex:existing-service
+  a siac:Resource ;
+  siac:hasLogicalId "s35-existing-ecs-service" ;
+  siac:hasScenarioId "S35" .
+
+ex:service-size-update
+  a lifecycle:UpdateAction ;
+  siac:hasLogicalId "s35-service-size-update" ;
+  lifecycle:targetsResource ex:existing-service ;
+  lifecycle:hasCurrentState ex:service-size-update-current-state ;
+  lifecycle:hasDesiredState ex:service-size-update-desired-state ;
+  lifecycle:preservesResourceIdentity true ;
+  lifecycle:replacementRequired false ;
+  lifecycle:hasReversibilityClass lifecycle:FullyReversible ;
+  lifecycle:hasRollbackPlan ex:service-size-update-rollback-graph .
+
+ex:service-size-update-current-state
+  a siac:CurrentState ;
+  siac:hasLogicalId "s35-service-size-update-current-state" ;
+  lifecycle:cpuUnits 256 ;
+  lifecycle:memoryMiB 512 .
+
+ex:service-size-update-desired-state
+  a siac:DesiredState ;
+  siac:hasLogicalId "s35-service-size-update-desired-state" ;
+  lifecycle:cpuUnits 512 ;
+  lifecycle:memoryMiB 1024 .
+
+ex:service-size-update-action-graph
+  a lifecycle:ActionGraph ;
+  siac:hasLogicalId "s35-service-size-update-action-graph" ;
+  lifecycle:hasActionNode ex:service-size-update .
+
+ex:service-size-update-rollback-graph
+  a lifecycle:RollbackGraph ;
+  siac:hasLogicalId "s35-service-size-update-rollback-graph" ;
+  siac:hasCompensatingAction ex:service-size-update-compensation-action .
+
+ex:service-size-update-compensation-action
+  a lifecycle:CompensationAction ;
+  siac:hasLogicalId "s35-service-size-update-compensation-action" ;
+  lifecycle:targetsResource ex:existing-service ;
+  lifecycle:hasDesiredState ex:service-size-update-current-state ;
+  lifecycle:hasReversibilityClass lifecycle:FullyReversible .

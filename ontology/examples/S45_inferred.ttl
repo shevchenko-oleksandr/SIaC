@@ -1,0 +1,64 @@
+@prefix ex: <https://w3id.org/siac/examples/S45#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix net: <https://w3id.org/siac/networking#> .
+@prefix lifecycle: <https://w3id.org/siac/state-lifecycle#> .
+@prefix pv: <https://w3id.org/siac/policy-validation#> .
+
+ex:S45
+  a siac:Scenario ;
+  siac:hasScenarioId "S45" ;
+  siac:hasExpectedOutcome "update" ;
+  siac:hasResource ex:app-vpc, ex:app-security-group, ex:app-sg-drift-report,
+    ex:app-sg-drift-report-observed-state, ex:app-sg-drift-report-expected-state,
+    ex:app-sg-drift-report-finding, ex:app-sg-drift-report-reconciliation-action .
+
+ex:app-vpc
+  a net:VPC ;
+  siac:hasLogicalId "s45-app-vpc" ;
+  siac:hasScenarioId "S45" .
+
+ex:app-security-group
+  a net:ApplicationSecurityGroup ;
+  siac:hasLogicalId "s45-app-security-group" ;
+  siac:hasScenarioId "S45" ;
+  net:attachedToVPC ex:app-vpc ;
+  net:ingressCidr "0.0.0.0/0" ;
+  net:ingressPort 8080 .
+
+ex:app-sg-drift-report
+  a lifecycle:DriftReport ;
+  siac:hasLogicalId "s45-app-sg-drift-report" ;
+  lifecycle:observedResource ex:app-security-group ;
+  lifecycle:hasObservedState ex:app-sg-drift-report-observed-state ;
+  lifecycle:hasExpectedState ex:app-sg-drift-report-expected-state ;
+  lifecycle:hasDriftFinding ex:app-sg-drift-report-finding ;
+  lifecycle:requiresReconciliationAction ex:app-sg-drift-report-reconciliation-action .
+
+ex:app-sg-drift-report-observed-state
+  a siac:ObservedState, siac:CurrentState ;
+  siac:hasLogicalId "s45-app-sg-drift-report-observed-state" ;
+  net:ingressCidr "0.0.0.0/0" ;
+  net:ingressPort 8080 .
+
+ex:app-sg-drift-report-expected-state
+  a siac:DesiredState ;
+  siac:hasLogicalId "s45-app-sg-drift-report-expected-state" ;
+  net:ingressCidr "10.0.0.0/16" ;
+  net:ingressPort 8080 .
+
+ex:app-sg-drift-report-finding
+  a lifecycle:DriftFinding ;
+  siac:hasLogicalId "s45-app-sg-drift-report-finding" ;
+  lifecycle:driftPath "net:ingressCidr" ;
+  lifecycle:driftStatus "observed_state_exposes_application_port" ;
+  pv:hasSeverity "high" .
+
+ex:app-sg-drift-report-reconciliation-action
+  a lifecycle:ReconciliationAction ;
+  siac:hasLogicalId "s45-app-sg-drift-report-reconciliation-action" ;
+  lifecycle:targetsResource ex:app-security-group ;
+  lifecycle:hasCurrentState ex:app-sg-drift-report-observed-state ;
+  lifecycle:hasDesiredState ex:app-sg-drift-report-expected-state ;
+  lifecycle:preservesResourceIdentity true ;
+  lifecycle:replacementRequired false ;
+  lifecycle:hasReversibilityClass lifecycle:FullyReversible .

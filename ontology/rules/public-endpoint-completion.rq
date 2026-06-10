@@ -1,0 +1,59 @@
+PREFIX siac: <https://w3id.org/siac/core#>
+PREFIX ecs: <https://w3id.org/siac/container-ecs#>
+PREFIX net: <https://w3id.org/siac/networking#>
+PREFIX mapping: <https://w3id.org/siac/backend-mapping#>
+
+CONSTRUCT {
+  ?scenario siac:hasResource ?loadBalancer, ?listener, ?targetGroup, ?healthCheck,
+           ?albSecurityGroup .
+
+  ?service ecs:registeredInTargetGroup ?targetGroup ;
+           siac:dependsOn ?targetGroup .
+
+  ?loadBalancer a net:ApplicationLoadBalancer ;
+           siac:hasLogicalId ?loadBalancerId ;
+           net:hasListener ?listener ;
+           net:hasSecurityGroup ?albSecurityGroup ;
+           siac:dependsOn ?listener, ?albSecurityGroup ;
+           siac:mappedTo mapping:aws_lb .
+
+  ?listener a net:Listener ;
+           siac:hasLogicalId ?listenerId ;
+           net:routesTo ?targetGroup ;
+           siac:dependsOn ?loadBalancer, ?targetGroup ;
+           siac:mappedTo mapping:aws_lb_listener .
+
+  ?targetGroup a net:TargetGroup ;
+           siac:hasLogicalId ?targetGroupId ;
+           net:hasHealthCheck ?healthCheck ;
+           siac:dependsOn ?loadBalancer, ?healthCheck ;
+           siac:mappedTo mapping:aws_lb_target_group .
+
+  ?healthCheck a net:HealthCheck ;
+           siac:hasLogicalId ?healthCheckId .
+
+  ?albSecurityGroup a net:ALBSecurityGroup ;
+           siac:hasLogicalId ?albSecurityGroupId ;
+           net:ingressCidr "0.0.0.0/0" ;
+           net:ingressPort 80 ;
+           siac:mappedTo mapping:aws_security_group .
+}
+WHERE {
+  ?service a ecs:ECSService ;
+           siac:hasLogicalId ?serviceId ;
+           siac:requiresCapability ?capability .
+  FILTER(?capability = <https://w3id.org/siac/cloud-resource#providesHttpIngress>)
+
+  OPTIONAL { ?scenario siac:hasResource ?service . }
+
+  BIND(IRI(CONCAT(STR(?service), "-alb")) AS ?loadBalancer)
+  BIND(IRI(CONCAT(STR(?service), "-listener")) AS ?listener)
+  BIND(IRI(CONCAT(STR(?service), "-target-group")) AS ?targetGroup)
+  BIND(IRI(CONCAT(STR(?service), "-health-check")) AS ?healthCheck)
+  BIND(IRI(CONCAT(STR(?service), "-alb-sg")) AS ?albSecurityGroup)
+  BIND(CONCAT(?serviceId, "-alb") AS ?loadBalancerId)
+  BIND(CONCAT(?serviceId, "-listener") AS ?listenerId)
+  BIND(CONCAT(?serviceId, "-target-group") AS ?targetGroupId)
+  BIND(CONCAT(?serviceId, "-health-check") AS ?healthCheckId)
+  BIND(CONCAT(?serviceId, "-alb-sg") AS ?albSecurityGroupId)
+}

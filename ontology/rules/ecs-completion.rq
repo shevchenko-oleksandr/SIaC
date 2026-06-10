@@ -1,0 +1,79 @@
+PREFIX siac: <https://w3id.org/siac/core#>
+PREFIX cloud: <https://w3id.org/siac/cloud-resource#>
+PREFIX ecs: <https://w3id.org/siac/container-ecs#>
+PREFIX net: <https://w3id.org/siac/networking#>
+PREFIX iam: <https://w3id.org/siac/iam#>
+PREFIX obs: <https://w3id.org/siac/observability#>
+PREFIX mapping: <https://w3id.org/siac/backend-mapping#>
+
+CONSTRUCT {
+  ?scenario siac:hasResource ?cluster, ?taskDefinition, ?executionRole, ?repository,
+           ?logGroup, ?appSecurityGroup, ?vpc .
+
+  ?service ecs:runsOnCluster ?cluster ;
+           ecs:usesTaskDefinition ?taskDefinition ;
+           net:hasSecurityGroup ?appSecurityGroup ;
+           siac:dependsOn ?cluster, ?taskDefinition, ?appSecurityGroup ;
+           siac:mappedTo mapping:aws_ecs_service .
+
+  ?cluster a ecs:ECSCluster ;
+           siac:hasLogicalId ?clusterId ;
+           siac:mappedTo mapping:aws_ecs_cluster .
+
+  ?taskDefinition a ecs:ECSTaskDefinition ;
+           siac:hasLogicalId ?taskDefinitionId ;
+           ecs:usesExecutionRole ?executionRole ;
+           ecs:pullsImageFrom ?repository ;
+           ecs:writesLogsTo ?logGroup ;
+           ecs:containerPort 8080 ;
+           siac:dependsOn ?executionRole, ?repository, ?logGroup ;
+           siac:mappedTo mapping:aws_ecs_task_definition .
+
+  ?executionRole a iam:ExecutionRole ;
+           siac:hasLogicalId ?executionRoleId ;
+           iam:leastPrivilegeRequired true ;
+           siac:mappedTo mapping:aws_iam_role .
+
+  ?repository a ecs:ECRRepository ;
+           siac:hasLogicalId ?repositoryId ;
+           siac:mappedTo mapping:aws_ecr_repository .
+
+  ?logGroup a obs:LogGroup ;
+           siac:hasLogicalId ?logGroupId ;
+           obs:loggingEnabled true ;
+           obs:logRetentionDays 7 ;
+           siac:mappedTo mapping:aws_cloudwatch_log_group .
+
+  ?appSecurityGroup a net:ApplicationSecurityGroup ;
+           siac:hasLogicalId ?appSecurityGroupId ;
+           net:attachedToVPC ?vpc ;
+           siac:dependsOn ?vpc ;
+           siac:mappedTo mapping:aws_security_group .
+
+  ?vpc a net:VPC ;
+           siac:hasLogicalId ?vpcId ;
+           siac:mappedTo mapping:aws_vpc .
+}
+WHERE {
+  ?service a ecs:ECSService ;
+           siac:hasLogicalId ?serviceId ;
+           siac:requiresCapability cloud:providesContainerRuntime .
+
+  OPTIONAL { ?scenario siac:hasResource ?service . }
+
+  BIND(IRI(CONCAT(STR(?service), "-cluster")) AS ?cluster)
+  BIND(IRI(CONCAT(STR(?service), "-task-definition")) AS ?taskDefinition)
+  BIND(IRI(CONCAT(STR(?service), "-execution-role")) AS ?executionRole)
+  BIND(IRI(CONCAT(STR(?service), "-ecr-repository")) AS ?repository)
+  BIND(IRI(CONCAT(STR(?service), "-log-group")) AS ?logGroup)
+  BIND(IRI(CONCAT(STR(?service), "-app-sg")) AS ?appSecurityGroup)
+  BIND(IRI(CONCAT(STR(?service), "-vpc")) AS ?vpc)
+
+  BIND(CONCAT(?serviceId, "-cluster") AS ?clusterId)
+  BIND(CONCAT(?serviceId, "-task-definition") AS ?taskDefinitionId)
+  BIND(CONCAT(?serviceId, "-execution-role") AS ?executionRoleId)
+  BIND(CONCAT(?serviceId, "-ecr-repository") AS ?repositoryId)
+  BIND(CONCAT(?serviceId, "-log-group") AS ?logGroupId)
+  BIND(CONCAT(?serviceId, "-app-sg") AS ?appSecurityGroupId)
+  BIND(CONCAT(?serviceId, "-vpc") AS ?vpcId)
+}

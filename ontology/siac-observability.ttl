@@ -1,0 +1,21 @@
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix cloud: <https://w3id.org/siac/cloud-resource#> .
+@prefix obs: <https://w3id.org/siac/observability#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/siac/observability>
+  a owl:Ontology ;
+  owl:versionInfo "0.1.0" ;
+  owl:imports <https://w3id.org/siac/cloud-resource> ;
+  rdfs:label "SIaC observability ontology" .
+
+obs:LogGroup a owl:Class ; rdfs:subClassOf cloud:ObservabilityResource .
+obs:Metric a owl:Class ; rdfs:subClassOf cloud:ObservabilityResource .
+obs:Alarm a owl:Class ; rdfs:subClassOf cloud:ObservabilityResource .
+obs:HealthCheck a owl:Class ; rdfs:subClassOf cloud:ObservabilityResource .
+
+obs:logRetentionDays a owl:DatatypeProperty ; rdfs:range xsd:integer .
+obs:loggingEnabled a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+obs:healthCheckPath a owl:DatatypeProperty ; rdfs:range xsd:string .

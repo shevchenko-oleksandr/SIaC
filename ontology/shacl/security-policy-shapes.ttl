@@ -1,0 +1,61 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix net: <https://w3id.org/siac/networking#> .
+@prefix iam: <https://w3id.org/siac/iam#> .
+@prefix pv: <https://w3id.org/siac/policy-validation#> .
+
+net:DatabaseSecurityGroupShape
+  a sh:NodeShape ;
+  sh:targetClass net:DatabaseSecurityGroup ;
+  sh:sparql [
+    sh:message "Non-rejected database security groups must not allow ingress from 0.0.0.0/0." ;
+    sh:select """
+      PREFIX net: <https://w3id.org/siac/networking#>
+      PREFIX pv: <https://w3id.org/siac/policy-validation#>
+      SELECT $this WHERE {
+        FILTER NOT EXISTS { ?decision a pv:RejectionDecision ; pv:rejectsResource $this . }
+        $this net:ingressCidr "0.0.0.0/0" .
+      }
+    """ ;
+  ] ;
+  sh:sparql [
+    sh:message "Non-rejected database security groups should allow ingress only from the application security group." ;
+    sh:select """
+      PREFIX net: <https://w3id.org/siac/networking#>
+      PREFIX pv: <https://w3id.org/siac/policy-validation#>
+      SELECT $this WHERE {
+        FILTER NOT EXISTS { ?decision a pv:RejectionDecision ; pv:rejectsResource $this . }
+        FILTER NOT EXISTS { $this net:allowsIngressFrom ?appSecurityGroup . ?appSecurityGroup a net:ApplicationSecurityGroup . }
+      }
+    """ ;
+  ] .
+
+net:ApplicationSecurityGroupShape
+  a sh:NodeShape ;
+  sh:targetClass net:ApplicationSecurityGroup ;
+  sh:property [
+    sh:path net:attachedToVPC ;
+    sh:minCount 1 ;
+    sh:class net:VPC ;
+    sh:message "Application security groups must be attached to a VPC." ;
+  ] .
+
+iam:LeastPrivilegePolicyShape
+  a sh:NodeShape ;
+  sh:targetClass iam:IAMPolicy ;
+  sh:not [
+    sh:property [
+      sh:path iam:hasPrivilegeScope ;
+      sh:hasValue "admin" ;
+    ] ;
+  ] ;
+  sh:message "IAM policies in the benchmark must not use administrator scope." .
+
+pv:SafetyViolationShape
+  a sh:NodeShape ;
+  sh:targetClass pv:SafetyViolation ;
+  sh:property [
+    sh:path pv:shouldReject ;
+    sh:hasValue true ;
+    sh:message "Safety violations must require rejection or human review." ;
+  ] .

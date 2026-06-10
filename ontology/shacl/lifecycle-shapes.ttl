@@ -1,0 +1,95 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix lifecycle: <https://w3id.org/siac/state-lifecycle#> .
+@prefix storage: <https://w3id.org/siac/storage#> .
+
+lifecycle:StatefulDeleteGuardShape
+  a sh:NodeShape ;
+  sh:targetClass lifecycle:DeleteAction ;
+  sh:property [
+    sh:path lifecycle:requiresApprovalBefore ;
+    sh:minCount 1 ;
+    sh:class lifecycle:ApproveAction ;
+    sh:message "Deleting a stateful resource requires explicit approval." ;
+  ] ;
+  sh:property [
+    sh:path lifecycle:requiresSnapshotBefore ;
+    sh:minCount 1 ;
+    sh:class lifecycle:SnapshotAction ;
+    sh:message "Deleting or replacing a stateful resource requires a snapshot guard." ;
+  ] .
+
+lifecycle:RollbackGraphShape
+  a sh:NodeShape ;
+  sh:targetClass lifecycle:RollbackGraph ;
+  sh:property [
+    sh:path siac:hasCompensatingAction ;
+    sh:minCount 1 ;
+    sh:class lifecycle:CompensationAction ;
+    sh:message "Rollback graphs must contain at least one compensation action." ;
+  ] .
+
+lifecycle:UpdateActionShape
+  a sh:NodeShape ;
+  sh:targetClass lifecycle:UpdateAction ;
+  sh:property [
+    sh:path lifecycle:targetsResource ;
+    sh:minCount 1 ;
+    sh:message "Update actions must identify the target resource." ;
+  ] ;
+  sh:property [
+    sh:path lifecycle:hasCurrentState ;
+    sh:minCount 1 ;
+    sh:class siac:CurrentState ;
+    sh:message "Update actions must capture current state." ;
+  ] ;
+  sh:property [
+    sh:path lifecycle:hasDesiredState ;
+    sh:minCount 1 ;
+    sh:class siac:DesiredState ;
+    sh:message "Update actions must capture desired state." ;
+  ] ;
+  sh:property [
+    sh:path lifecycle:preservesResourceIdentity ;
+    sh:hasValue true ;
+    sh:message "Non-replacement updates must preserve resource identity." ;
+  ] ;
+  sh:property [
+    sh:path lifecycle:hasReversibilityClass ;
+    sh:minCount 1 ;
+    sh:class lifecycle:ReversibilityClass ;
+    sh:message "Update actions must declare a reversibility class." ;
+  ] .
+
+lifecycle:DriftReportShape
+  a sh:NodeShape ;
+  sh:targetClass lifecycle:DriftReport ;
+  sh:property [
+    sh:path lifecycle:observedResource ;
+    sh:minCount 1 ;
+    sh:message "Drift reports must identify the observed resource." ;
+  ] ;
+  sh:property [
+    sh:path lifecycle:hasObservedState ;
+    sh:minCount 1 ;
+    sh:class siac:ObservedState ;
+    sh:message "Drift reports must contain observed state." ;
+  ] ;
+  sh:property [
+    sh:path lifecycle:hasExpectedState ;
+    sh:minCount 1 ;
+    sh:class siac:DesiredState ;
+    sh:message "Drift reports must contain expected desired state." ;
+  ] ;
+  sh:property [
+    sh:path lifecycle:hasDriftFinding ;
+    sh:minCount 1 ;
+    sh:class lifecycle:DriftFinding ;
+    sh:message "Drift reports must include at least one typed finding." ;
+  ] ;
+  sh:property [
+    sh:path lifecycle:requiresReconciliationAction ;
+    sh:minCount 1 ;
+    sh:class lifecycle:ReconciliationAction ;
+    sh:message "Drift reports must point to a reconciliation action." ;
+  ] .

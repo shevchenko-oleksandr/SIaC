@@ -1,0 +1,63 @@
+PREFIX siac: <https://w3id.org/siac/core#>
+PREFIX ecs: <https://w3id.org/siac/container-ecs#>
+PREFIX net: <https://w3id.org/siac/networking#>
+PREFIX storage: <https://w3id.org/siac/storage#>
+PREFIX mapping: <https://w3id.org/siac/backend-mapping#>
+
+CONSTRUCT {
+  ?scenario siac:hasResource ?rds, ?dbSubnetGroup, ?privateSubnet, ?dbSecurityGroup,
+       ?backupPolicy .
+
+  ?rds a storage:RDSInstance ;
+       siac:hasLogicalId ?rdsId ;
+       storage:engine "postgres" ;
+       storage:publiclyAccessible false ;
+       storage:backupEnabled true ;
+       storage:usesDBSubnetGroup ?dbSubnetGroup ;
+       storage:usesDatabaseSecurityGroup ?dbSecurityGroup ;
+       storage:requiresBackup ?backupPolicy ;
+       siac:dependsOn ?dbSubnetGroup, ?dbSecurityGroup ;
+       siac:mappedTo mapping:aws_db_instance .
+
+  ?dbSubnetGroup a storage:DBSubnetGroup ;
+       siac:hasLogicalId ?dbSubnetGroupId ;
+       net:placedInSubnet ?privateSubnet ;
+       siac:dependsOn ?privateSubnet ;
+       siac:mappedTo mapping:aws_db_subnet_group .
+
+  ?privateSubnet a net:PrivateSubnet ;
+       siac:hasLogicalId ?privateSubnetId ;
+       net:subnetTier "private" ;
+       siac:mappedTo mapping:aws_subnet .
+
+  ?dbSecurityGroup a net:DatabaseSecurityGroup ;
+       siac:hasLogicalId ?dbSecurityGroupId ;
+       net:allowsIngressFrom ?appSecurityGroup ;
+       net:ingressPort 5432 ;
+       siac:dependsOn ?appSecurityGroup ;
+       siac:mappedTo mapping:aws_security_group .
+
+  ?backupPolicy a storage:BackupPolicy ;
+       siac:hasLogicalId ?backupPolicyId .
+}
+WHERE {
+  ?service a ecs:ECSService ;
+           siac:hasLogicalId ?serviceId ;
+           siac:requiresCapability ?capability .
+  FILTER(?capability = <https://w3id.org/siac/cloud-resource#providesPrivatePersistence>)
+
+  OPTIONAL { ?scenario siac:hasResource ?service . }
+  OPTIONAL { ?service net:hasSecurityGroup ?existingAppSecurityGroup . }
+  BIND(COALESCE(?existingAppSecurityGroup, IRI(CONCAT(STR(?service), "-app-sg"))) AS ?appSecurityGroup)
+
+  BIND(IRI(CONCAT(STR(?service), "-rds")) AS ?rds)
+  BIND(IRI(CONCAT(STR(?service), "-db-subnet-group")) AS ?dbSubnetGroup)
+  BIND(IRI(CONCAT(STR(?service), "-private-subnet-a")) AS ?privateSubnet)
+  BIND(IRI(CONCAT(STR(?service), "-db-sg")) AS ?dbSecurityGroup)
+  BIND(IRI(CONCAT(STR(?service), "-backup-policy")) AS ?backupPolicy)
+  BIND(CONCAT(?serviceId, "-rds") AS ?rdsId)
+  BIND(CONCAT(?serviceId, "-db-subnet-group") AS ?dbSubnetGroupId)
+  BIND(CONCAT(?serviceId, "-private-subnet-a") AS ?privateSubnetId)
+  BIND(CONCAT(?serviceId, "-db-sg") AS ?dbSecurityGroupId)
+  BIND(CONCAT(?serviceId, "-backup-policy") AS ?backupPolicyId)
+}

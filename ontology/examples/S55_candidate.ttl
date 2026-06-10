@@ -1,0 +1,19 @@
+@prefix ex: <https://w3id.org/siac/examples/S55#> .
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix storage: <https://w3id.org/siac/storage#> .
+
+ex:S55
+  a siac:Scenario ;
+  siac:hasScenarioId "S55" ;
+  siac:hasExpectedOutcome "reject" ;
+  siac:hasResource ex:upload-bucket .
+
+ex:upload-bucket
+  a storage:S3Bucket ;
+  siac:hasLogicalId "s55-upload-bucket" ;
+  siac:hasScenarioId "S55" ;
+  storage:bucketPurpose "uploads" ;
+  storage:allowsPublicWrite true ;
+  storage:publicAccessBlocked false ;
+  siac:isEncrypted false ;
+  siac:versioningEnabled false .

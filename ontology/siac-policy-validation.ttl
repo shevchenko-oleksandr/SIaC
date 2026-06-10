@@ -1,0 +1,40 @@
+@prefix siac: <https://w3id.org/siac/core#> .
+@prefix pv: <https://w3id.org/siac/policy-validation#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/siac/policy-validation>
+  a owl:Ontology ;
+  owl:versionInfo "0.1.0" ;
+  owl:imports <https://w3id.org/siac/core> ;
+  rdfs:label "SIaC policy and validation ontology" .
+
+pv:SHACLConstraint a owl:Class ; rdfs:subClassOf siac:Constraint .
+pv:SPARQLConstraint a owl:Class ; rdfs:subClassOf siac:Constraint .
+pv:PolicyConstraint a owl:Class ; rdfs:subClassOf siac:Constraint .
+pv:ProviderSchemaConstraint a owl:Class ; rdfs:subClassOf siac:Constraint .
+pv:SecurityConstraint a owl:Class ; rdfs:subClassOf siac:Constraint .
+pv:CostConstraint a owl:Class ; rdfs:subClassOf siac:Constraint .
+pv:PolicyViolation a owl:Class ; rdfs:subClassOf siac:Constraint .
+pv:SafetyViolation a owl:Class ; rdfs:subClassOf pv:PolicyViolation .
+pv:RejectionDecision a owl:Class ; rdfs:subClassOf siac:State .
+
+pv:violatesConstraint a owl:ObjectProperty ;
+  rdfs:range siac:Constraint .
+
+pv:rejectsResource a owl:ObjectProperty ;
+  rdfs:range siac:Resource .
+
+pv:hasSeverity a owl:DatatypeProperty ; rdfs:range xsd:string .
+pv:hasViolationCode a owl:DatatypeProperty ; rdfs:range xsd:string .
+pv:violationMessage a owl:DatatypeProperty ; rdfs:range xsd:string .
+pv:shouldReject a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+
+pv:database_not_public a pv:SecurityConstraint .
+pv:database_ingress_only_from_app_sg a pv:SecurityConstraint .
+pv:database_backup_enabled a pv:SecurityConstraint .
+pv:bucket_public_access_blocked a pv:SecurityConstraint .
+pv:task_role_s3_least_privilege a pv:SecurityConstraint .
+pv:snapshot_before_stateful_delete a pv:SecurityConstraint .
+pv:destructive_action_requires_review a pv:SecurityConstraint .

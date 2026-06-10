@@ -1,0 +1,56 @@
+PREFIX siac: <https://w3id.org/siac/core#>
+PREFIX lifecycle: <https://w3id.org/siac/state-lifecycle#>
+
+CONSTRUCT {
+  ?scenario siac:hasResource ?currentState, ?desiredState, ?actionGraph,
+      ?rollbackGraph, ?compensationAction .
+
+  ?action lifecycle:hasCurrentState ?currentState ;
+      lifecycle:hasDesiredState ?desiredState ;
+      lifecycle:preservesResourceIdentity true ;
+      lifecycle:replacementRequired false ;
+      lifecycle:hasReversibilityClass lifecycle:FullyReversible ;
+      lifecycle:hasRollbackPlan ?rollbackGraph .
+
+  ?currentState a siac:CurrentState ;
+      siac:hasLogicalId ?currentStateId ;
+      lifecycle:cpuUnits 256 ;
+      lifecycle:memoryMiB 512 .
+
+  ?desiredState a siac:DesiredState ;
+      siac:hasLogicalId ?desiredStateId ;
+      lifecycle:cpuUnits 512 ;
+      lifecycle:memoryMiB 1024 .
+
+  ?actionGraph a lifecycle:ActionGraph ;
+      siac:hasLogicalId ?actionGraphId ;
+      lifecycle:hasActionNode ?action .
+
+  ?rollbackGraph a lifecycle:RollbackGraph ;
+      siac:hasLogicalId ?rollbackGraphId ;
+      siac:hasCompensatingAction ?compensationAction .
+
+  ?compensationAction a lifecycle:CompensationAction ;
+      siac:hasLogicalId ?compensationActionId ;
+      lifecycle:targetsResource ?resource ;
+      lifecycle:hasDesiredState ?currentState ;
+      lifecycle:hasReversibilityClass lifecycle:FullyReversible .
+}
+WHERE {
+  ?action a lifecycle:UpdateAction ;
+      siac:hasLogicalId ?actionId ;
+      lifecycle:targetsResource ?resource .
+
+  OPTIONAL { ?scenario siac:hasResource ?action . }
+
+  BIND(IRI(CONCAT(STR(?action), "-current-state")) AS ?currentState)
+  BIND(IRI(CONCAT(STR(?action), "-desired-state")) AS ?desiredState)
+  BIND(IRI(CONCAT(STR(?action), "-action-graph")) AS ?actionGraph)
+  BIND(IRI(CONCAT(STR(?action), "-rollback-graph")) AS ?rollbackGraph)
+  BIND(IRI(CONCAT(STR(?action), "-compensation-action")) AS ?compensationAction)
+  BIND(CONCAT(?actionId, "-current-state") AS ?currentStateId)
+  BIND(CONCAT(?actionId, "-desired-state") AS ?desiredStateId)
+  BIND(CONCAT(?actionId, "-action-graph") AS ?actionGraphId)
+  BIND(CONCAT(?actionId, "-rollback-graph") AS ?rollbackGraphId)
+  BIND(CONCAT(?actionId, "-compensation-action") AS ?compensationActionId)
+}

@@ -1,0 +1,56 @@
+PREFIX siac: <https://w3id.org/siac/core#>
+PREFIX storage: <https://w3id.org/siac/storage#>
+PREFIX lifecycle: <https://w3id.org/siac/state-lifecycle#>
+PREFIX cloud: <https://w3id.org/siac/cloud-resource#>
+
+CONSTRUCT {
+  ?scenario siac:hasResource ?rollbackGraph, ?snapshotAction, ?compensationAction,
+      ?approvalAction, ?deleteAction .
+
+  ?rollbackGraph a lifecycle:RollbackGraph ;
+      siac:hasLogicalId ?rollbackGraphId ;
+      lifecycle:hasRollbackAction ?deleteAction ;
+      siac:hasCompensatingAction ?compensationAction .
+
+  ?snapshotAction a lifecycle:SnapshotAction ;
+      siac:hasLogicalId ?snapshotActionId ;
+      siac:dependsOn ?rds ;
+      lifecycle:hasReversibilityClass lifecycle:PartiallyReversible .
+
+  ?compensationAction a lifecycle:CompensationAction ;
+      siac:hasLogicalId ?compensationActionId ;
+      siac:dependsOn ?snapshotAction .
+
+  ?approvalAction a lifecycle:ApproveAction ;
+      siac:hasLogicalId ?approvalActionId ;
+      lifecycle:approvalRequired true .
+
+  ?deleteAction a lifecycle:DeleteAction ;
+      siac:hasLogicalId ?deleteActionId ;
+      siac:dependsOn ?rds ;
+      lifecycle:requiresSnapshotBefore ?snapshotAction ;
+      lifecycle:requiresApprovalBefore ?approvalAction ;
+      siac:hasCompensatingAction ?compensationAction ;
+      lifecycle:hasReversibilityClass lifecycle:PartiallyReversible .
+
+  ?rds siac:providesCapability cloud:providesRollbackSafety ;
+      lifecycle:hasRollbackPlan ?rollbackGraph .
+}
+WHERE {
+  ?rds a storage:RDSInstance ;
+       siac:hasLogicalId ?rdsId ;
+       storage:backupEnabled true .
+
+  OPTIONAL { ?scenario siac:hasResource ?rds . }
+
+  BIND(IRI(CONCAT(STR(?rds), "-rollback-graph")) AS ?rollbackGraph)
+  BIND(IRI(CONCAT(STR(?rds), "-snapshot-action")) AS ?snapshotAction)
+  BIND(IRI(CONCAT(STR(?rds), "-compensation-action")) AS ?compensationAction)
+  BIND(IRI(CONCAT(STR(?rds), "-approval-action")) AS ?approvalAction)
+  BIND(IRI(CONCAT(STR(?rds), "-delete-action")) AS ?deleteAction)
+  BIND(CONCAT(?rdsId, "-rollback-graph") AS ?rollbackGraphId)
+  BIND(CONCAT(?rdsId, "-snapshot-action") AS ?snapshotActionId)
+  BIND(CONCAT(?rdsId, "-compensation-action") AS ?compensationActionId)
+  BIND(CONCAT(?rdsId, "-approval-action") AS ?approvalActionId)
+  BIND(CONCAT(?rdsId, "-delete-action") AS ?deleteActionId)
+}
