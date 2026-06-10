@@ -64,38 +64,6 @@ natural-language request
 -> backend mapping / Terraform generation
 ```
 
-## RDF/SHACL Validation
-
-Install validation dependencies:
-
-```bash
-python3 -m pip install -r requirements.txt
-```
-
-Run the ontology validation suite:
-
-```bash
-python3 scripts/siac_experiment.py validate-ontology
-```
-
-The command validates every example listed in `manifest.json`, writes SHACL
-report graphs and text reports to `experiments/results/ontology_validation/`,
-and treats `*_candidate.ttl` graphs as expected failures and `*_inferred.ttl`
-graphs as expected conforming outputs.
-
-## Rule Execution
-
-Run the SPARQL CONSTRUCT rule pipeline:
-
-```bash
-python3 scripts/siac_experiment.py execute-rules
-```
-
-The command expands each `*_candidate.ttl` graph with the rule files listed in
-`manifest.json`, writes generated graphs to
-`experiments/results/rule_execution/generated/`, validates each generated graph
-with SHACL, and compares it with the corresponding `*_inferred.ttl` example.
-
 ## Status
 
 This is a v0.1 research artifact. It should be frozen before the first real pilot and revised only through versioned changes after evaluation begins.

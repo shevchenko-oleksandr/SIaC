@@ -1,16 +1,12 @@
 # SIaC Supplementary Artifacts
 
-This repository branch contains the supplementary artifacts for the SIaC publication.
-
-The branch is intentionally limited to:
+This repository contains the supplementary artifacts for the SIaC publication:
 
 - benchmark scenario definitions;
 - ontology artifacts;
 - SHACL validation shapes;
 - SPARQL/CONSTRUCT rules;
 - RAG baseline corpus and configuration.
-
-It does not include execution-result claims, generated result tables, deployment logs, or runtime-evaluation outputs.
 
 ## Repository structure
 
