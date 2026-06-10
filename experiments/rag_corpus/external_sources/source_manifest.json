@@ -1,0 +1,100 @@
+{
+  "source_set_id": "terraform-provider-aws-main-2026-06-09",
+  "downloaded_at": "2026-06-09",
+  "repository": "https://github.com/hashicorp/terraform-provider-aws",
+  "branch": "main",
+  "observed_commit": "89eac2c3639d774f643a141ff3a8126de12f13f1",
+  "license_note": "Upstream repository is distributed under MPL-2.0. Keep upstream notices when redistributing downloaded files.",
+  "files": [
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/cloudwatch_log_group.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/cloudwatch_log_group.html.markdown",
+      "sha256": "11f107236b463aa8bc72262b839684e6de1753dde2a06d89c3125191c17fca7a",
+      "bytes": 4417
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/db_instance.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/db_instance.html.markdown",
+      "sha256": "de6d3951e711c81fd458a7dff1b7c50f60ed11b58bd58bfba488a519b5c67bb3",
+      "bytes": 40287
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/db_subnet_group.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/db_subnet_group.html.markdown",
+      "sha256": "93e2c26f37e7f0845c374078c184ce96857217f64286558406b2ac0408d687ba",
+      "bytes": 3460
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/ecs_cluster.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/ecs_cluster.html.markdown",
+      "sha256": "8226d41843aa392593431f7bd2861b5bc090239cbac8ee9788aac5705a9f755e",
+      "bytes": 8004
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/ecs_service.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/ecs_service.html.markdown",
+      "sha256": "46a8466a61eaac1796578cda2f7113d2bf7bf3cfffef331dc59e8d26837cd0d9",
+      "bytes": 31811
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/ecs_task_definition.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/ecs_task_definition.html.markdown",
+      "sha256": "8f9cd83eb73ebcb951831d9d7fdce89f1bfa69ff272ef262790c9139740a8121",
+      "bytes": 19224
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/iam_role.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/iam_role.html.markdown",
+      "sha256": "a9d1014e9f296e73c29e1789af85cb789f1febada6a5b613bd96f03bc3b74c26",
+      "bytes": 12590
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/iam_role_policy.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/iam_role_policy.html.markdown",
+      "sha256": "ab245fe397e6848c8a5118cd20cd243587a525a73fbb2c2f903f4df51a95e2f1",
+      "bytes": 3683
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/lb.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/lb.html.markdown",
+      "sha256": "8b2afcfcaae964b55d5043c59584a2b5048013eb8dc988992c5a91f555cdbd9b",
+      "bytes": 13069
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/lb_listener.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/lb_listener.html.markdown",
+      "sha256": "13bc63ae57c6356fcbb8288a3c8521ca6ba2d18068d71207f166124aa1cd6f86",
+      "bytes": 25153
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/lb_target_group.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/lb_target_group.html.markdown",
+      "sha256": "f6684e579234356564c8d710f7ae2e7d1421303ad3efa3dac3fdae8c8c57bc1d",
+      "bytes": 18696
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/s3_bucket.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/s3_bucket.html.markdown",
+      "sha256": "fc47e47cf9fb87499fbd24f196a92c712d620bf074004d4260ef300ecaa71b44",
+      "bytes": 35380
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/s3_bucket_public_access_block.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/s3_bucket_public_access_block.html.markdown",
+      "sha256": "53b210e82e2a6e05b9f4ee01c14261f4fd05d2bba3e6be07f319e7e2f6314eb0",
+      "bytes": 4142
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/s3_bucket_server_side_encryption_configuration.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/s3_bucket_server_side_encryption_configuration.html.markdown",
+      "sha256": "769c51fd347469b5de91c35e6bea8b08ec5f7da31633f4d7fc8c88891776073e",
+      "bytes": 6567
+    },
+    {
+      "local_path": "experiments/rag_corpus/external_sources/terraform-provider-aws/s3_bucket_versioning.html.markdown",
+      "source_url": "https://raw.githubusercontent.com/hashicorp/terraform-provider-aws/main/website/docs/r/s3_bucket_versioning.html.markdown",
+      "sha256": "5965d6d5b470484a930511bd8a3378a187024c7e574c7315c1262417000c0993",
+      "bytes": 6887
+    }
+  ]
+}

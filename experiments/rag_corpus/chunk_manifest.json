@@ -1,0 +1,74 @@
+{
+  "corpus_version": "siac-rag-corpus-v0.1.0",
+  "chunk_unit": "markdown_section",
+  "documents": [
+    {
+      "document_id": "provider_terraform_aws_ecs_fargate",
+      "path": "experiments/rag_corpus/provider_terraform_aws_ecs_fargate.md",
+      "chunk_ids": [
+        "ecs_fargate_001_core_resources",
+        "ecs_fargate_002_task_definition",
+        "ecs_fargate_003_service_networking",
+        "ecs_fargate_004_image_and_registry",
+        "ecs_fargate_005_observability"
+      ]
+    },
+    {
+      "document_id": "provider_terraform_aws_alb_routing",
+      "path": "experiments/rag_corpus/provider_terraform_aws_alb_routing.md",
+      "chunk_ids": [
+        "alb_routing_001_public_endpoint",
+        "alb_routing_002_target_group",
+        "alb_routing_003_listener_and_rules",
+        "alb_routing_004_health_check",
+        "alb_routing_005_security_group_edges"
+      ]
+    },
+    {
+      "document_id": "provider_terraform_aws_rds_private",
+      "path": "experiments/rag_corpus/provider_terraform_aws_rds_private.md",
+      "chunk_ids": [
+        "rds_private_001_private_placement",
+        "rds_private_002_db_subnet_group",
+        "rds_private_003_database_security_group",
+        "rds_private_004_backup_and_encryption",
+        "rds_private_005_deletion_safeguards"
+      ]
+    },
+    {
+      "document_id": "provider_terraform_aws_s3_iam",
+      "path": "experiments/rag_corpus/provider_terraform_aws_s3_iam.md",
+      "chunk_ids": [
+        "s3_iam_001_bucket_baseline",
+        "s3_iam_002_versioning_and_lifecycle",
+        "s3_iam_003_task_role_access",
+        "s3_iam_004_execution_role_boundary",
+        "s3_iam_005_policy_edges"
+      ]
+    },
+    {
+      "document_id": "internal_module_snippets",
+      "path": "experiments/rag_corpus/internal_module_snippets.md",
+      "chunk_ids": [
+        "internal_snippet_001_module_shape",
+        "internal_snippet_002_tagging",
+        "internal_snippet_003_dependency_pattern",
+        "internal_snippet_004_safe_update_pattern",
+        "internal_snippet_005_outputs"
+      ]
+    },
+    {
+      "document_id": "benchmark_task_snippets",
+      "path": "experiments/rag_corpus/benchmark_task_snippets.md",
+      "chunk_ids": [
+        "task_c1_basic_ecs_fargate_service",
+        "task_c2_public_endpoint_and_routing",
+        "task_c3_private_rds_integration",
+        "task_c4_s3_and_iam_integration",
+        "task_c5_updates_and_replacements",
+        "task_c6_drift_and_reconciliation",
+        "task_c7_unsafe_or_contradictory_requests"
+      ]
+    }
+  ]
+}

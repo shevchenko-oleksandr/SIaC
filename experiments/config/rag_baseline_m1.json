@@ -1,0 +1,53 @@
+{
+  "method_id": "M1",
+  "method_name": "LLM+RAG-to-IaC",
+  "corpus_version": "siac-rag-corpus-v0.1.0",
+  "corpus_path": "experiments/rag_corpus",
+  "chunk_manifest": "experiments/rag_corpus/chunk_manifest.json",
+  "external_source_manifest": "experiments/rag_corpus/external_sources/source_manifest.json",
+  "task_snippets": "experiments/rag_corpus/benchmark_task_snippets.md",
+  "retriever": {
+    "type": "bm25",
+    "implementation_note": "Tokenize lowercase alphanumeric terms from the scenario request and Markdown chunks. Rank chunks by BM25 score.",
+    "top_k": 5,
+    "reranker": null,
+    "embeddings": null,
+    "vector_store": null
+  },
+  "chunking": {
+    "unit": "markdown_section",
+    "chunk_id_heading_prefix": "## chunk_id:",
+    "preserve_code_blocks": true
+  },
+  "prompt_assembly": {
+    "system_instruction": "Generate Terraform/OpenTofu for the requested AWS ECS/Fargate deployment. Use only the retrieved context and the scenario request. Prefer safe defaults and least privilege.",
+    "context_order": "descending_retrieval_score",
+    "include_chunk_ids": true,
+    "include_source_paths": true
+  },
+  "required_run_log_fields": [
+    "retrieval_corpus_version",
+    "retriever",
+    "top_k",
+    "query",
+    "retrieved_chunk_ids",
+    "retrieved_sources",
+    "prompt_hash",
+    "model_name",
+    "model_version",
+    "generated_artifact_path"
+  ],
+  "scope": {
+    "provider": "aws",
+    "backend_target": "terraform_or_opentofu",
+    "primary_services": [
+      "ecs_fargate",
+      "application_load_balancer",
+      "rds",
+      "s3",
+      "iam",
+      "cloudwatch_logs"
+    ]
+  },
+  "status": "specified_not_yet_executed"
+}
